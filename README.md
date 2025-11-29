@@ -19,8 +19,8 @@ Backend: Node.js, Express, JWT, Nodemailer
 API Sources: NASA APIs
 
 1. Run locally
-   git clone https://github.com/ninjanights/objectsfromnasa.git
-   cd objectsfromnasa
+   git clone https://github.com/ninjanights/nasahairclips.git
+   cd nasahairclips
 
 2. Install dependencies
    Frontend
