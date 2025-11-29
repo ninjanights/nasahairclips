@@ -1,0 +1,53 @@
+/* signup page */
+.authPage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px;
+}
+.signupLogo {
+  height: 28px;
+}
+.bothContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  gap: 28px
+}
+.wallContainer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+.wallContainer h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.authContainer {
+  display: flex;
+  width: 300px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.authLink{
+  color: hsl(60, 100%, 40%);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.hasAcc{
+  color: hsl(0, 0%, 50%);
+  padding-bottom: 8px;
+  
+}
+.slHeader{
+  font-size: 12px;
+  margin: 0;
+}

@@ -1,0 +1,595 @@
+.eachCmeCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 300px;
+  gap: 4px;
+  width: 100%;
+  border-radius: 8px;
+}
+body h6,
+h4,
+span,
+p {
+  margin: 0;
+  font-size: 10px;
+}
+@media (max-width: 1000px) {
+  .cmeAndRelatedHolder {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .eachCmeCard {
+    width: 100%;
+  }
+  .sunHolder {
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+}
+.headings {
+  display: flex;
+  gap: 8px;
+  background-color: hsl(0, 0%, 12%);
+  width: 100%;
+  align-items: center;
+  padding: 12px;
+  border-radius: 8px;
+  justify-content: space-between;
+}
+.evtNameId {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.etaEarth {
+  background-color: hsl(0, 0%, 12%);
+  border-radius: 8px;
+  padding: 12px;
+  width: 100%;
+}
+.cmeInfoBoxes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  flex: 1;
+}
+.cmeInfoBoxes span {
+  white-space: nowrap;
+}
+.startTime,
+.CmeLocation,
+.CmeSpeed,
+.CmeHalfAngle {
+  background-color: hsl(0, 0%, 12%);
+  padding: 12px;
+  flex: 1;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 4px;
+  flex-direction: column;
+  border-radius: 8px;
+}
+.midSpan {
+  font-size: 14px;
+  color: hsl(0, 0%, 60%);
+}
+.smallSpan {
+  font-size: 10px;
+  font-weight: bold;
+  color: hsl(0, 0%, 50%);
+}
+.bigSpan {
+  font-size: 22px;
+  font-weight: bold;
+  color: hsl(0, 0%, 50%);
+}
+
+.boxText {
+  color: hsl(0, 0%, 70%);
+  font-size: 12px;
+  font-weight: bold;
+}
+.analysisBox {
+  background-color: hsl(0, 0%, 12%);
+  border-radius: 8px;
+  padding: 12px;
+  width: 100%;
+  gap: 2px;
+  display: flex;
+  flex-direction: column;
+}
+.adBox {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.adVal {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.observingInstruments {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+.instHolder {
+  display: flex;
+  gap: 2px;
+}
+.instHead {
+  padding: 8px;
+}
+.noteHead {
+  padding-inline: 20px;
+}
+.eachInst {
+  font-size: 8px;
+  background-color: hsl(0, 0%, 12%);
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.eventNote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.readAna {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 320px;
+}
+
+.readN {
+  padding: 8px;
+  background-color: hsl(0, 0%, 10%);
+  border-radius: 8px;
+
+  text-align: center;
+  line-height: 1.4;
+  font-size: 10px;
+  color: hsl(0, 0%, 40%);
+}
+.donkiCardList {
+  display: flex;
+  gap: 2px;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px;
+  background-color: hsl(0, 0%, 10%);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.donkiCardList:hover {
+  background-color: hsl(0, 0%, 12%);
+}
+.listTimes {
+  color: hsl(0, 0%, hsl(0, 0%, 10%));
+}
+.listId {
+  color: hsl(0, 0%, 50%);
+}
+.listSpeed {
+  color: hsl(0, 0%, 40%);
+  font-weight: bold;
+}
+.listSpeedSmall {
+  font-size: 10px;
+}
+.selectedList {
+  background-color: hsl(0, 0%, 50%);
+  color: hsl(0, 0%, 12%);
+}
+.progressBar {
+  background-color: hsl(0, 0%, 50%);
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+}
+.progressFill {
+  height: 4px;
+  border-radius: 4px;
+  background-color: forestgreen;
+}
+.etaComplete {
+  display: flex;
+  align-items: baseline;
+  padding-block: 4px;
+  justify-content: space-between;
+}
+.iconAndHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.smallIcon {
+  height: 16px;
+}
+.tagSpeed {
+  font-size: 12px;
+  font-weight: 12px;
+}
+.listHead {
+  display: flex;
+  align-items: start;
+  gap: 2px;
+  flex-direction: column;
+}
+.blobList {
+  padding: 8px;
+  width: 100%;
+  border-radius: 4px;
+  height: 100%;
+}
+.dashContainer {
+  background-color: hsl(0, 0%, 10%);
+  width: fit-content;
+  flex: 1;
+  border-radius: 4px;
+  padding: 12px;
+  gap: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+.rFlr {
+  background-color: hsl(0, 0%, 14%);
+  border-radius: 4px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+.rFlrs,
+.eachEvtCard {
+  background-color: hsl(0, 0%, 14%);
+  border-radius: 4px;
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+.flrIdRange {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.dId {
+  font-size: 12px;
+  color: hsl(0, 0%, 50%);
+}
+.pRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pTable {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.range {
+  font-weight: bold;
+  font-size: 12px;
+}
+.pKey {
+  font-size: 10px;
+  font-weight: bold;
+}
+.pVal {
+  font-size: 10px;
+  color: hsl(0, 0%, 50%);
+}
+.flrBlob {
+  background-color: hsl(0, 0%, 12%);
+}
+.iconTag {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 4px;
+}
+.secSubTextii {
+  font-size: 8px;
+  color: hsl(0, 0%, 30%);
+}
+
+.flrSec {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.flrCardsHolder {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid hsl(0, 0%, 30%);
+}
+.tBtnAndDes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  gap: 8px;
+}
+.countAndSeek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iItemDes {
+  max-width: 700px;
+  line-height: 1.4;
+  font-size: 10px;
+  color: hsl(0, 0%, 50%);
+}
+.toggleBtn {
+  background-color: hsl(0, 0%, 12%);
+  padding: 6px;
+  border-radius: 2px;
+  border: none;
+  color: #999999;
+  font-size: 10px;
+  cursor: pointer;
+}
+.eachEventContainer {
+  border-bottom: 1px solid hsl(0, 0%, 20%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  width: 100%;
+  padding-block: 12px;
+}
+.eachEBtns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.eEvtBtn {
+  background-color: hsl(0, 0%, 12%);
+  padding: 12px;
+  font-weight: bold;
+  border-radius: 2px;
+  border: none;
+  color: #999999;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.eEvtBtn:hover {
+  background-color: hsl(0, 0%, 50%);
+  cursor: pointer;
+}
+.activeEachEvt {
+  background-color: hsl(0, 0%, 50%);
+  color: hsl(0, 0%, 8%);
+}
+.eachBtnsAndDes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eachTagLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.eachEvtCardsBox {
+  width: 100%;
+}
+.eachEvtCards {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+}
+.cardR {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.eachTitle {
+  padding-inline: 12px;
+}
+.insHold {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.iIns {
+  background-color: hsl(0, 0%, 12%);
+  padding: 4px;
+  border-radius: 4px;
+  font-size: 8px;
+}
+.dataBlocks {
+  padding: 8px;
+  background-color: hsl(0, 0%, 12%);
+  width: 100%;
+  border-radius: 2px;
+}
+.indiesContainer {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+}
+.dashContWrapper {
+  width: 100%;
+  padding-block: 12px;
+  border-bottom: 1px solid hsl(0, 0%, 30%);
+  display: flex;
+}
+.sunHolder {
+  background-color: hsl(0, 0%, 8%);
+  display: flex;
+  padding: 20px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.sunRoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  position: relative;
+}
+
+.l {
+  color: #ff3e0d99;
+}
+.readAndBtn {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding-top: 18px;
+  gap: 4px;
+}
+.readText {
+  color: hsl(0, 0%, 40%);
+}
+.cmeBio {
+  display: flex;
+  position: absolute;
+  gap: 6px;
+  top: 18px;
+  left: 4px;
+  flex-direction: column;
+}
+.relatedsInCme {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cmeAndRelatedHolder {
+  display: flex;
+  width: fit-content;
+  gap: 12px;
+  margin: 0;
+}
+.relatedAndNotes {
+  display: flex;
+  max-width: 400px;
+  flex-direction: column;
+  gap: 12px;
+}
+.emptyValText {
+  padding: 8px;
+}
+.subbedAndInfo {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+}
+.subToggleCard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+.subBtn,
+.otpbtns {
+  background-color: hsl(0, 0%, 60%);
+  color: hsl(0, 0%, 12%);
+  padding: 8px;
+  border-radius: 2px;
+  border: none;
+  user-select: none;
+  font-weight: bold;
+  font-size: 10px;
+  cursor: pointer;
+}
+.messageAndBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background-color: hsl(0, 0%, 12%);
+  padding: 36px;
+  border-radius: 8px;
+}
+.subBtn:hover {
+  color: hsl(0, 100%, 22%);
+}
+.emailStat {
+  display: flex;
+  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.subInfo {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: hsl(0, 0%, 50%);
+  margin: 10px 0 15px;
+  max-width: 600px;
+  text-align: left;
+}
+.sub:hover {
+  color: hsl(120, 61%, 28%);
+}
+
+.spinner {
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #cccc00;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.inpAndBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
