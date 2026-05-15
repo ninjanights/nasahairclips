@@ -24,6 +24,27 @@ function AuthPage({ setUserNameLocal }) {
 
   const [usernameAvailable, setUsernameAvailable] = useState(true);
   const [emailAvailable, setEmailAvailable] = useState(true);
+  const [arcGlowPoint, setArcGlowPoint] = useState({ x: 50, y: 38 });
+
+  const authArcPath = "M -2 38 Q 50 -18 102 38";
+
+  useEffect(() => {
+    setAuthType(type === "signup" ? "signup" : "login");
+    setShowOtpForm(false);
+    setMessage("");
+  }, [type]);
+
+  const handleArcGlowMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const t = Math.min(Math.max((x + 2) / 104, 0), 1);
+    const arcY = (1 - t) ** 2 * 38 + 2 * (1 - t) * t * -18 + t ** 2 * 38;
+
+    setArcGlowPoint({
+      x,
+      y: arcY,
+    });
+  };
 
   // for 3 sec debounce - username
   useEffect(() => {
@@ -110,7 +131,30 @@ function AuthPage({ setUserNameLocal }) {
   }
 
   return (
-    <div className="authPage">
+    <div className="authPage" onMouseMove={handleArcGlowMove}>
+      <svg
+        className="authArcLine"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient
+            id="authArcSegmentGradient"
+            x1={arcGlowPoint.x - 16}
+            y1={arcGlowPoint.y}
+            x2={arcGlowPoint.x + 16}
+            y2={arcGlowPoint.y}
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="transparent" />
+            <stop offset="50%" stopColor="rgb(0, 180, 160)" />
+            <stop offset="100%" stopColor="transparent" />
+          </linearGradient>
+        </defs>
+        <path className="authArcBase" d={authArcPath} />
+        <path className="authArcSegment" d={authArcPath} />
+      </svg>
       <div className="bothContainer">
         <div className="wallContainer">
           <img className="signupLogo" src="/swStuff.svg"></img>
@@ -128,7 +172,7 @@ function AuthPage({ setUserNameLocal }) {
                 Don't have an account?{" "}
                 <span
                   className="authLink"
-                  onClick={() => setAuthType("signup")}
+                  onClick={() => navigate("/auth/signup")}
                 >
                   Sign Up
                 </span>
@@ -136,7 +180,10 @@ function AuthPage({ setUserNameLocal }) {
             ) : (
               <p className="hasAcc">
                 Already have an account?{" "}
-                <span className="authLink" onClick={() => setAuthType("login")}>
+                <span
+                  className="authLink"
+                  onClick={() => navigate("/auth/login")}
+                >
                   Log In
                 </span>
               </p>

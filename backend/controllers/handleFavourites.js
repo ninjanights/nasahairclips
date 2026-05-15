@@ -3,12 +3,12 @@ import Apoduser from "../models/user.js";
 // handle add fav
 export const handleAddFav = async (req, res) => {
   try {
-    const { date, title, url, media_type } = req.body;
+    const { date, title, url, thumbnail_url, fullUrl, media_type } = req.body;
     const user = await Apoduser.findById(req.user.id);
 
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    user.favourite.push({ date, title, url, media_type });
+    user.favourite.push({ date, title, url, thumbnail_url, fullUrl, media_type });
     await user.save();
 
     res

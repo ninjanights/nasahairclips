@@ -46,6 +46,7 @@ function useApod({ dateParam, resolutionSeek }) {
               params: {
                 api_key: API_KEY,
                 date: formattedDate,
+                thumbs: true,
               },
             }
           );
@@ -58,9 +59,12 @@ function useApod({ dateParam, resolutionSeek }) {
             url,
             media_type,
             copyright,
+            thumbnail_url,
           } = response.data;
 
           const { apodId, totalCount } = getApodIdFromDate(formattedDate);
+          const compactUrl =
+            media_type === "image" ? url || hdurl : thumbnail_url || url;
 
           setApodData({
             id: apodId,
@@ -70,8 +74,9 @@ function useApod({ dateParam, resolutionSeek }) {
             explanation,
             url: resolutionSeek === "low" ? url || hdurl : hdurl || url,
             media_type,
+            thumbnail_url: compactUrl,
             copyright: copyright || "NASA",
-            fullUrl: hdurl,
+            fullUrl: hdurl || url,
           });
           break;
         } catch (err) {

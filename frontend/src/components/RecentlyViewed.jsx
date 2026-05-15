@@ -1,4 +1,6 @@
 import React from "react";
+import { Film } from "lucide-react";
+import { getMediaThumbnail } from "../utils/mediaThumb";
 
 function RecentlyViewed({ data, setDateParam }) {
   console.log("dataa", data);
@@ -14,10 +16,19 @@ function RecentlyViewed({ data, setDateParam }) {
           }}
         >
           <div className="imgWrapper">
-            {pic.media_type === "other" || !pic.url ? (
+            {pic.media_type === "video" && !getMediaThumbnail(pic) ? (
+              <div className="missingVideoThumb">
+                <Film className="missingVideoIcon" />
+              </div>
+            ) : pic.media_type === "other" || !getMediaThumbnail(pic) ? (
               <span className="unknownMedia">Unknown Media Type</span>
             ) : (
-              <img src={pic.url || "d"}></img>
+              <img
+                src={getMediaThumbnail(pic)}
+                alt={pic.title || pic.date}
+                loading="lazy"
+                decoding="async"
+              />
             )}
           </div>
           <span className="secSubText">{`${pic?.date.replaceAll(

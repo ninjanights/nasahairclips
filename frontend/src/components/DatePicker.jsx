@@ -1,59 +1,29 @@
 import { useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 function DatePicker({ onSubmit, setYear, setMonth, setDay, year, month, day }) {
   const [weekData, setWeekData] = useState(null);
+  const currentYear = new Date().getFullYear();
+  const allYears = Array.from(
+    { length: currentYear - 1995 + 1 },
+    (_, i) => currentYear - i
+  );
+  const yearsPerPage = 7;
+  const maxPage = Math.floor((allYears.length - 1) / yearsPerPage);
+  const [yearPageIdx, setYearPageIdx] = useState(0);
+  const pagedYears = allYears.slice(
+    yearPageIdx * yearsPerPage,
+    (yearPageIdx + 1) * yearsPerPage
+  );
 
-  // Year Selector Component
-  function YearSelector({ year, setYear }) {
-    const currentYear = new Date().getFullYear();
-    const allYears = Array.from(
-      { length: currentYear - 1995 + 1 },
-      (_, i) => currentYear - i
-    );
+  useEffect(() => {
+    if (!year) return;
+    const selectedYearIdx = allYears.indexOf(year);
+    if (selectedYearIdx === -1) return;
 
-    const [pageIdx, setPageIdx] = useState(0);
-    const yearsPerPage = 7;
-    const max_page = Math.floor(allYears.length / yearsPerPage);
-
-    const pagedYears = allYears.slice(
-      pageIdx * yearsPerPage,
-      (pageIdx + 1) * yearsPerPage
-    );
-
-    // year scroll Component
-    return (
-      <div className="yearSec">
-        <button
-          className="btnYear"
-          onClick={() => {
-            setPageIdx((prev) => Math.max(prev - 1, 0));
-          }}
-          disabled={pageIdx === 0}
-        >
-          <img className="prevYBtn" src={"/upArrow.svg"} />
-        </button>
-        <div className="holdingY">
-          {pagedYears.map((y) => (
-            <button
-              className={`yearsItem ${year === y ? "activeYear" : ""}`}
-              key={y}
-              onClick={() => setYear(y)}
-            >
-              {y}
-            </button>
-          ))}
-        </div>
-
-        <button
-          className="btnYear"
-          onClick={() => setPageIdx((prev) => Math.min(prev + 1, max_page))}
-          disabled={(pageIdx + 1) * yearsPerPage >= allYears.length}
-        >
-          <img className="nextYBtn" src={"/upArrow.svg"} />
-        </button>
-      </div>
-    );
-  }
+    const selectedPageIdx = Math.floor(selectedYearIdx / yearsPerPage);
+    setYearPageIdx(selectedPageIdx);
+  }, [year]);
 
   // generate weeks fn
   function generateWeeks(year, month) {
@@ -91,7 +61,38 @@ function DatePicker({ onSubmit, setYear, setMonth, setDay, year, month, day }) {
   return (
     <div className="controlContainer">
       <div className="calendarBox">
-        <YearSelector year={year} setYear={setYear} />
+        <div className="yearSec">
+          <button
+            className="btnYear"
+            onClick={() => {
+              setYearPageIdx((prev) => Math.max(prev - 1, 0));
+            }}
+            disabled={yearPageIdx === 0}
+          >
+            <ChevronLeft className="prevYBtn" />
+          </button>
+          <div className="holdingY">
+            {pagedYears.map((y) => (
+              <button
+                className={`yearsItem ${year === y ? "activeYear" : ""}`}
+                key={y}
+                onClick={() => setYear(y)}
+              >
+                {y}
+              </button>
+            ))}
+          </div>
+
+          <button
+            className="btnYear"
+            onClick={() =>
+              setYearPageIdx((prev) => Math.min(prev + 1, maxPage))
+            }
+            disabled={yearPageIdx >= maxPage}
+          >
+            <ChevronRight className="nextYBtn" />
+          </button>
+        </div>
 
         {/* month */}
         <div className="holdingM">

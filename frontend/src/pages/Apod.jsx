@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { ApodComponent } from "../components/ApodComponent";
 import { ImageGallery } from "../components/ImageGallery";
+import { VideoGallery } from "../components/VideoGallery";
 import { useRecentPictures } from "../hooks/useRecentPictures";
 
 const apikey = "O4Mt4YJux79o8Yqqk0V1UjsBQmnDa8ap7ExxMx9q";
@@ -13,6 +14,7 @@ function Apod({
   setDateParam,
   getApodIdFromDate,
   resolutionSeek,
+  apodLoading,
 }) {
   const [year, setYear] = useState(null);
   const [month, setMonth] = useState(null);
@@ -44,7 +46,10 @@ function Apod({
       addRecentPicture({
         title: apodData?.title,
         date: apodData?.date,
-        url: apodData?.url,
+        url:
+          apodData?.media_type === "video" ? apodData?.url : apodData?.fullUrl,
+        thumbnail_url: apodData?.thumbnail_url,
+        fullUrl: apodData?.fullUrl,
         id: apodData?.id,
         media_type: apodData?.media_type,
       });
@@ -67,9 +72,16 @@ function Apod({
           </p>
         </div>
       </div>
+      {apodLoading && !apodData && (
+        <div className="apodContainer apodSectionLoading apodLoadingShell">
+          <div className="apodCard apodLoadingPlaceholder"></div>
+          <div className="apodControl apodLoadingPlaceholder"></div>
+        </div>
+      )}
       {apodData && (
         <ApodComponent
           apodData={apodData}
+          apodLoading={apodLoading}
           resolutionSeek={resolutionSeek}
           setResolutionSeek={setResolutionSeek}
           onSubmit={handleDateSubmit}
@@ -85,6 +97,11 @@ function Apod({
         />
       )}
       <ImageGallery
+        apiKey={apikey}
+        getApodIdFromDate={getApodIdFromDate}
+        onSubmit={handleDateSubmit}
+      />
+      <VideoGallery
         apiKey={apikey}
         getApodIdFromDate={getApodIdFromDate}
         onSubmit={handleDateSubmit}

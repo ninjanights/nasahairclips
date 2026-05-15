@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Search } from "lucide-react";
 
 function IdDatePicker({ setDateParam, totalCount, setYear, setMonth, setDay }) {
   const startDate = new Date("1995-06-16");
@@ -47,7 +48,7 @@ function IdDatePicker({ setDateParam, totalCount, setYear, setMonth, setDay }) {
             placeholder={`from 1 to ${totalCount}th days`}
           />
           <button className="handleIdBtn" onClick={handleSetDate}>
-        <img className="findImg" src="/findNew.svg"></img>
+            <Search className="findImg" />
           </button>
         </div>
       </div>

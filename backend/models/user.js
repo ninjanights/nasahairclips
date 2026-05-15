@@ -25,6 +25,8 @@ const userSchema = new mongoose.Schema(
         date: String,
         title: String,
         url: String,
+        thumbnail_url: String,
+        fullUrl: String,
         media_type: String,
         addedAt: { type: Date, default: Date.now },
       },

@@ -12,9 +12,9 @@ function getRandomApodDate() {
   return new Date(randomTime);
 }
 
-function useFetchImgOnly({ count = 18, apiKey, pickAt }) {
+function useFetchImgOnly({ count = 18, apiKey, pickAt, enabled = true }) {
   const [images, setImages] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const currentDateRef = useRef(null);
@@ -22,6 +22,7 @@ function useFetchImgOnly({ count = 18, apiKey, pickAt }) {
   // fetch 1 batch of data
   const fetchBatch = useCallback(
     async (pickAt) => {
+      if (!enabled) return;
       setLoading(true);
       setError(null);
       let imgArr = [];
@@ -80,7 +81,8 @@ function useFetchImgOnly({ count = 18, apiKey, pickAt }) {
               imgArr.push({
                 date: item.date,
                 title: item.title,
-                url: item.url || item.hdurl || "",
+                url: item.hdurl || item.url || "",
+                thumbnail_url: item.url || item.hdurl || "",
               });
             }
           });
@@ -106,14 +108,15 @@ function useFetchImgOnly({ count = 18, apiKey, pickAt }) {
         setLoading(false);
       }
     },
-    [count, apiKey, pickAt]
+    [count, apiKey, enabled, pickAt]
   );
 
   useEffect(() => {
+    if (!enabled) return;
     currentDateRef.current = null;
     setImages([]);
     fetchBatch(pickAt);
-  }, [pickAt]);
+  }, [enabled, fetchBatch, pickAt]);
 
   return { images, loading, error, fetchMore: () => fetchBatch(pickAt) };
 }

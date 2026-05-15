@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { addFavHelper, getFavHelper, removeFavHelper } from "../api/auth";
+import {
+  FileQuestion,
+  Film,
+  Heart,
+  ImageIcon,
+  RefreshCw,
+  Video,
+} from "lucide-react";
+import { getMediaThumbnail } from "../utils/mediaThumb";
 
 function FavouritesPage({ usernameLocal, setDateParam, setFavCount }) {
   const [favouritesArr, setFavouritesArr] = useState([]);
@@ -64,6 +73,12 @@ function FavouritesPage({ usernameLocal, setDateParam, setFavCount }) {
     }
   }, [favouritesArr, unheartedDates, setFavCount]);
 
+  const MediaIcon = ({ type }) => {
+    if (type === "image") return <ImageIcon className="medType" />;
+    if (type === "video") return <Video className="medType" />;
+    return <FileQuestion className="medType" />;
+  };
+
   return (
     <div className="favouriteListPage">
       <div className="favlistBanner">
@@ -76,6 +91,7 @@ function FavouritesPage({ usernameLocal, setDateParam, setFavCount }) {
           </h4>
         </div>
         <h4 className="refreshFavBtn" onClick={fetchFavs}>
+          <RefreshCw className="refreshFavIcon" />
           Refresh
         </h4>
       </div>
@@ -91,8 +107,17 @@ function FavouritesPage({ usernameLocal, setDateParam, setFavCount }) {
                   navigate("/apod");
                 }}
               >
-                {fav.url && fav.media_type !== "other" ? (
-                  <img src={fav.url} alt={fav.media_type} />
+                {fav.media_type === "video" && !getMediaThumbnail(fav) ? (
+                  <div className="missingVideoThumb">
+                    <Film className="missingVideoIcon" />
+                  </div>
+                ) : fav.media_type !== "other" && getMediaThumbnail(fav) ? (
+                  <img
+                    src={getMediaThumbnail(fav)}
+                    alt={fav.title || fav.media_type}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 ) : (
                   <span className="unknownMedia">Unknown media type</span>
                 )}
@@ -100,17 +125,7 @@ function FavouritesPage({ usernameLocal, setDateParam, setFavCount }) {
               <div className="titFType">
                 <h4 className="eachFavTitle">{fav.title}</h4>
 
-                <img
-                  className="medType"
-                  src={
-                    fav.media_type === "image"
-                      ? "imfile.svg"
-                      : fav.media_type === "video"
-                      ? "vifile.svg"
-                      : "otherfile.svg"
-                  }
-                  alt={fav.media_type}
-                />
+                <MediaIcon type={fav.media_type} />
               </div>
               <div className="eachFavInfo">
                 <div>
@@ -128,14 +143,14 @@ function FavouritesPage({ usernameLocal, setDateParam, setFavCount }) {
                       : handleUnheart(fav)
                   }
                 >
-                  <img
-                    className="heartImg"
-                    src={
-                      unheartedDates.has(fav.date)
-                        ? "/greyHeart.svg"
-                        : "/redHeart.svg"
+                  <Heart
+                    className={`heartImg ${
+                      unheartedDates.has(fav.date) ? "" : "hearted"
+                    }`}
+                    fill={
+                      unheartedDates.has(fav.date) ? "none" : "currentColor"
                     }
-                  ></img>
+                  />
                 </button>
               </div>
             </li>

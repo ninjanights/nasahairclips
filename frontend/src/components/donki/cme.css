@@ -32,7 +32,7 @@ p {
 .headings {
   display: flex;
   gap: 8px;
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   width: 100%;
   align-items: center;
   padding: 12px;
@@ -46,7 +46,7 @@ p {
   justify-content: center;
 }
 .etaEarth {
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   border-radius: 8px;
   padding: 12px;
   width: 100%;
@@ -67,7 +67,7 @@ p {
 .CmeLocation,
 .CmeSpeed,
 .CmeHalfAngle {
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   padding: 12px;
   flex: 1;
   display: flex;
@@ -79,26 +79,26 @@ p {
 }
 .midSpan {
   font-size: 14px;
-  color: hsl(0, 0%, 60%);
+  color: var(--color-text-soft);
 }
 .smallSpan {
   font-size: 10px;
   font-weight: bold;
-  color: hsl(0, 0%, 50%);
+  color: var(--color-text-muted);
 }
 .bigSpan {
   font-size: 22px;
   font-weight: bold;
-  color: hsl(0, 0%, 50%);
+  color: var(--color-text-muted);
 }
 
 .boxText {
-  color: hsl(0, 0%, 70%);
+  color: var(--color-text);
   font-size: 12px;
   font-weight: bold;
 }
 .analysisBox {
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   border-radius: 8px;
   padding: 12px;
   width: 100%;
@@ -135,7 +135,7 @@ p {
 }
 .eachInst {
   font-size: 8px;
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   border-radius: 4px;
   padding: 8px;
 }
@@ -157,13 +157,13 @@ p {
 
 .readN {
   padding: 8px;
-  background-color: hsl(0, 0%, 10%);
+  background-color: var(--color-surface-1);
   border-radius: 8px;
 
   text-align: center;
   line-height: 1.4;
   font-size: 10px;
-  color: hsl(0, 0%, 40%);
+  color: var(--color-text-dim);
 }
 .donkiCardList {
   display: flex;
@@ -171,32 +171,32 @@ p {
   flex-direction: column;
   align-items: center;
   padding: 4px;
-  background-color: hsl(0, 0%, 10%);
+  background-color: var(--color-surface-1);
   border-radius: 4px;
   cursor: pointer;
 }
 .donkiCardList:hover {
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
 }
 .listTimes {
-  color: hsl(0, 0%, hsl(0, 0%, 10%));
+  color: var(--color-surface-1);
 }
 .listId {
-  color: hsl(0, 0%, 50%);
+  color: var(--color-text-muted);
 }
 .listSpeed {
-  color: hsl(0, 0%, 40%);
+  color: var(--color-text-dim);
   font-weight: bold;
 }
 .listSpeedSmall {
   font-size: 10px;
 }
 .selectedList {
-  background-color: hsl(0, 0%, 50%);
-  color: hsl(0, 0%, 12%);
+  background-color: var(--color-text-muted);
+  color: var(--color-surface-2);
 }
 .progressBar {
-  background-color: hsl(0, 0%, 50%);
+  background-color: var(--color-text-muted);
   width: 100%;
   height: 4px;
   border-radius: 4px;
@@ -204,7 +204,7 @@ p {
 .progressFill {
   height: 4px;
   border-radius: 4px;
-  background-color: forestgreen;
+  background-color: var(--color-success);
 }
 .etaComplete {
   display: flex;
@@ -238,7 +238,7 @@ p {
   height: 100%;
 }
 .dashContainer {
-  background-color: hsl(0, 0%, 10%);
+  background-color: var(--color-surface-1);
   width: fit-content;
   flex: 1;
   border-radius: 4px;
@@ -249,7 +249,7 @@ p {
   justify-content: space-around;
 }
 .rFlr {
-  background-color: hsl(0, 0%, 14%);
+  background-color: var(--color-surface-3);
   border-radius: 4px;
   width: 100%;
   display: flex;
@@ -259,7 +259,7 @@ p {
 }
 .rFlrs,
 .eachEvtCard {
-  background-color: hsl(0, 0%, 14%);
+  background-color: var(--color-surface-3);
   border-radius: 4px;
   width: fit-content;
   display: flex;
@@ -275,7 +275,7 @@ p {
 }
 .dId {
   font-size: 12px;
-  color: hsl(0, 0%, 50%);
+  color: var(--color-text-muted);
 }
 .pRow {
   display: flex;
@@ -298,10 +298,10 @@ p {
 }
 .pVal {
   font-size: 10px;
-  color: hsl(0, 0%, 50%);
+  color: var(--color-text-muted);
 }
 .flrBlob {
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
 }
 .iconTag {
   display: flex;
@@ -311,7 +311,7 @@ p {
 }
 .secSubTextii {
   font-size: 8px;
-  color: hsl(0, 0%, 30%);
+  color: var(--color-border-strong);
 }
 
 .flrSec {
@@ -324,7 +324,7 @@ p {
   gap: 4px;
   flex-wrap: wrap;
   padding-bottom: 12px;
-  border-bottom: 1px solid hsl(0, 0%, 30%);
+  border-bottom: 1px solid var(--color-border-strong);
 }
 .tBtnAndDes {
   display: flex;
@@ -342,19 +342,19 @@ p {
   max-width: 700px;
   line-height: 1.4;
   font-size: 10px;
-  color: hsl(0, 0%, 50%);
+  color: var(--color-text-muted);
 }
 .toggleBtn {
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   padding: 6px;
   border-radius: 2px;
   border: none;
-  color: #999999;
+  color: var(--color-text);
   font-size: 10px;
   cursor: pointer;
 }
 .eachEventContainer {
-  border-bottom: 1px solid hsl(0, 0%, 20%);
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -370,24 +370,24 @@ p {
   gap: 4px;
 }
 .eEvtBtn {
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   padding: 12px;
   font-weight: bold;
   border-radius: 2px;
   border: none;
-  color: #999999;
+  color: var(--color-text);
   font-size: 10px;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .eEvtBtn:hover {
-  background-color: hsl(0, 0%, 50%);
+  background-color: var(--color-text-muted);
   cursor: pointer;
 }
 .activeEachEvt {
-  background-color: hsl(0, 0%, 50%);
-  color: hsl(0, 0%, 8%);
+  background-color: var(--color-text-muted);
+  color: var(--color-bg);
 }
 .eachBtnsAndDes {
   display: flex;
@@ -427,14 +427,14 @@ p {
   gap: 2px;
 }
 .iIns {
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   padding: 4px;
   border-radius: 4px;
   font-size: 8px;
 }
 .dataBlocks {
   padding: 8px;
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   width: 100%;
   border-radius: 2px;
 }
@@ -447,11 +447,11 @@ p {
 .dashContWrapper {
   width: 100%;
   padding-block: 12px;
-  border-bottom: 1px solid hsl(0, 0%, 30%);
+  border-bottom: 1px solid var(--color-border-strong);
   display: flex;
 }
 .sunHolder {
-  background-color: hsl(0, 0%, 8%);
+  background-color: var(--color-bg);
   display: flex;
   padding: 20px;
   border-radius: 8px;
@@ -477,7 +477,7 @@ p {
   gap: 4px;
 }
 .readText {
-  color: hsl(0, 0%, 40%);
+  color: var(--color-text-dim);
 }
 .cmeBio {
   display: flex;
@@ -525,8 +525,8 @@ p {
 }
 .subBtn,
 .otpbtns {
-  background-color: hsl(0, 0%, 60%);
-  color: hsl(0, 0%, 12%);
+  background-color: var(--color-text-soft);
+  color: var(--color-surface-2);
   padding: 8px;
   border-radius: 2px;
   border: none;
@@ -541,12 +541,12 @@ p {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background-color: hsl(0, 0%, 12%);
+  background-color: var(--color-surface-2);
   padding: 36px;
   border-radius: 8px;
 }
 .subBtn:hover {
-  color: hsl(0, 100%, 22%);
+  color: var(--color-danger-muted);
 }
 .emailStat {
   display: flex;
@@ -558,18 +558,18 @@ p {
 .subInfo {
   font-size: 0.8rem;
   line-height: 1.3;
-  color: hsl(0, 0%, 50%);
+  color: var(--color-text-muted);
   margin: 10px 0 15px;
   max-width: 600px;
   text-align: left;
 }
 .sub:hover {
-  color: hsl(120, 61%, 28%);
+  color: var(--color-success);
 }
 
 .spinner {
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #cccc00;
+  border: 3px solid var(--color-spinner-base);
+  border-top: 3px solid var(--color-accent);
   border-radius: 50%;
   width: 18px;
   height: 18px;
@@ -593,3 +593,4 @@ p {
   align-items: center;
   gap: 4px;
 }
+

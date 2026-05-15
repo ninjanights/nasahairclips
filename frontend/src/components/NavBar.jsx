@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, NavLink } from "react-router-dom";
+import { Moon, Sun } from "lucide-react";
 import { deleteAccHelper } from "../api/auth";
 import { useSpaceDashboard } from "../context/SpaceDashboardContext";
 
-function NavBar({ usernameLocal, setUserNameLocal, favCount }) {
+function NavBar({ usernameLocal, setUserNameLocal, favCount, theme, setTheme }) {
   const navigate = useNavigate();
 
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -29,6 +30,10 @@ function NavBar({ usernameLocal, setUserNameLocal, favCount }) {
     localStorage.removeItem("username");
     setUserNameLocal(null);
     navigate("/apod");
+  };
+
+  const toggleTheme = () => {
+    setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
   };
 
   const toggleusermenu = () => {
@@ -262,6 +267,42 @@ function NavBar({ usernameLocal, setUserNameLocal, favCount }) {
             </li>
           </div>
         )}
+        <li>
+          <button
+            aria-label={`Switch to ${
+              theme === "dark" ? "light" : "dark"
+            } theme`}
+            className="inline-flex shrink-0 translate-y-[1px] cursor-pointer items-center justify-center whitespace-nowrap border-0 bg-transparent p-0 align-middle leading-none outline-none"
+            onClick={toggleTheme}
+            style={{
+              appearance: "none",
+              WebkitAppearance: "none",
+              background: "transparent",
+              border: "none",
+              boxShadow: "none",
+              lineHeight: 0,
+              outline: "none",
+            }}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            type="button"
+          >
+            {theme === "dark" ? (
+              <Sun
+                size={18}
+                color="var(--color-text)"
+                fill="var(--color-text)"
+                strokeWidth={1.8}
+              />
+            ) : (
+              <Moon
+                size={18}
+                color="var(--color-text)"
+                fill="var(--color-text)"
+                strokeWidth={1.8}
+              />
+            )}
+          </button>
+        </li>
       </ul>
     </nav>
   );

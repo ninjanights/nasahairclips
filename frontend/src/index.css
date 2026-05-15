@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --color-bg: hsl(0, 0%, 94%);
+    --color-surface-1: hsl(0, 0%, 90%);
+    --color-surface-2: hsl(0, 0%, 86%);
+    --color-surface-3: hsl(0, 0%, 82%);
+    --color-surface-hover: hsl(0, 0%, 78%);
+    --color-surface-raised: hsl(0, 0%, 74%);
+    --color-border-soft: hsl(0, 0%, 78%);
+    --color-border: hsl(0, 0%, 70%);
+    --color-border-strong: hsl(0, 0%, 60%);
+    --color-text: hsl(0, 0%, 24%);
+    --color-text-soft: hsl(0, 0%, 34%);
+    --color-text-muted: hsl(0, 0%, 44%);
+    --color-text-dim: hsl(0, 0%, 54%);
+    --color-text-faint: hsl(0, 0%, 64%);
+    --color-accent: #008000;
+    --color-accent-strong: #008000;
+    --color-gallery-active: #008000;
+    --color-loading-line: #008000;
+    --color-auth-arc: rgba(0, 0, 0, 0.46);
+    --color-auth-arc-glow-core: rgba(0, 180, 255, 1);
+    --color-auth-arc-glow-mid: rgba(0, 120, 180, 0.9);
+    --color-auth-arc-glow-edge: rgba(0, 120, 180, 0);
+    --color-danger: hsl(0, 100%, 38%);
+    --color-danger-muted: hsl(0, 100%, 28%);
+    --color-success: forestgreen;
+    --color-spinner-base: hsl(0, 0%, 88%);
+    --color-overlay: rgba(255, 255, 255, 0.58);
+    --shadow-menu: 0 6px 20px rgba(0, 0, 0, 0.16);
+  }
+
+  .dark {
+    color-scheme: dark;
+    --color-bg: hsl(0, 0%, 8%);
+    --color-surface-1: hsl(0, 0%, 10%);
+    --color-surface-2: hsl(0, 0%, 12%);
+    --color-surface-3: hsl(0, 0%, 14%);
+    --color-surface-hover: hsl(0, 0%, 16%);
+    --color-surface-raised: hsl(0, 0%, 18%);
+    --color-border-soft: hsl(0, 0%, 14%);
+    --color-border: hsl(0, 0%, 20%);
+    --color-border-strong: hsl(0, 0%, 30%);
+    --color-text: #999999;
+    --color-text-soft: hsl(0, 0%, 60%);
+    --color-text-muted: hsl(0, 0%, 50%);
+    --color-text-dim: hsl(0, 0%, 40%);
+    --color-text-faint: hsl(0, 0%, 28%);
+    --color-accent: #008000;
+    --color-accent-strong: #008000;
+    --color-gallery-active: var(--color-accent);
+    --color-loading-line: var(--color-accent);
+    --color-auth-arc: rgba(255, 255, 255, 0.78);
+    --color-auth-arc-glow-core: rgba(255, 255, 255, 1);
+    --color-auth-arc-glow-mid: rgba(0, 128, 0, 0.88);
+    --color-auth-arc-glow-edge: rgba(0, 128, 0, 0);
+    --color-danger: hsl(0, 100%, 40%);
+    --color-danger-muted: hsl(0, 100%, 22%);
+    --color-success: green;
+    --color-spinner-base: #f3f3f3;
+    --color-overlay: rgba(0, 0, 0, 0.5);
+    --shadow-menu: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+}

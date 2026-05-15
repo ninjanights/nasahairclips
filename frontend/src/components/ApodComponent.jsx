@@ -2,6 +2,15 @@ import React, { useEffect, useState } from "react";
 import { DatePicker } from "./DatePicker";
 import { IdDatePicker } from "./idDatePicker";
 import { RecentlyViewed } from "./RecentlyViewed";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  Heart,
+  Maximize2,
+  X,
+} from "lucide-react";
 
 import { addFavHelper, removeFavHelper, getFavHelper } from "../api/auth";
 import { useNavigate } from "react-router-dom";
@@ -39,7 +48,12 @@ function AddFav({ apodData }) {
       await addFavHelper(token, {
         date: apodData?.date,
         title: apodData?.title,
-        url: apodData?.url,
+        url:
+          apodData?.media_type === "video"
+            ? apodData?.url
+            : apodData?.thumbnail_url || apodData?.url,
+        thumbnail_url: apodData?.thumbnail_url,
+        fullUrl: apodData?.fullUrl,
         media_type: apodData?.media_type,
       });
       setIsFav(true);
@@ -48,11 +62,16 @@ function AddFav({ apodData }) {
 
   return (
     <div className="heartHeld">
-      <img
-        className="heart"
+      <button
+        className="heartBtn"
         onClick={handleHeartWarmth}
-        src={isFav ? "/redHeart.svg" : "/greyHeart.svg"}
-      ></img>
+        aria-label={isFav ? "Remove from favourites" : "Add to favourites"}
+      >
+        <Heart
+          className={`heart ${isFav ? "hearted" : ""}`}
+          fill={isFav ? "currentColor" : "none"}
+        />
+      </button>
       <span className="heartCondition">
         {isFav ? "Detach from favourites" : "Add to favourites"}
       </span>
@@ -95,7 +114,7 @@ function FullScr({ src, onClose, resolutionSeek, setResolutionSeek }) {
             onClose();
           }}
         >
-          ✕
+          <X className="closeIcon" />
         </button>
       </div>
       <img src={src} />
@@ -159,16 +178,21 @@ function ResolutionDownloadScreen({
 
             {/* <p className="secText">{resolution}</p> */}
           </div>
-          <img
-            className="icons"
-            src={mediaType === "image" ? "/7download.svg" : "/linkOutSide.svg"}
-          />
+          {mediaType === "image" ? (
+            <Download className="icons" />
+          ) : (
+            <ExternalLink className="icons" />
+          )}
         </a>
 
         {/* Fullscreen button */}
         {mediaType === "image" && (
-          <button className="fullScreenBtn" onClick={() => setFullScreen(true)}>
-            <img src={"/7full.svg"}></img>
+          <button
+            className="fullScreenBtn"
+            onClick={() => setFullScreen(true)}
+            aria-label="Open fullscreen"
+          >
+            <Maximize2 className="icons" />
           </button>
         )}
       </div>
@@ -238,7 +262,9 @@ function ApodComponent({
 
   return (
     apodData && (
-      <div className="apodContainer">
+      <div
+        className={`apodContainer ${apodLoading ? "apodSectionLoading" : ""}`}
+      >
         <div className="apodCard">
           <div className="imgPlusInfo">
             {/* if apod is an image */}
@@ -303,6 +329,7 @@ function ApodComponent({
                 fullReso={apodData?.fullUrl}
               />
             </div>
+
           </div>
         </div>
 
@@ -381,7 +408,7 @@ function ApodComponent({
                   onClick={goPrev}
                   disabled={!apodData?.date || isFirstApod}
                 >
-                  <img className="btnImg prevA" src={"/upArrow.svg"}></img>
+                  <ChevronLeft className="btnImg" />
                   <span className="secSubText">Previous Post</span>
                 </button>
 
@@ -417,23 +444,34 @@ function ApodComponent({
                 >
                   {" "}
                   <span className="secSubText">Next Post</span>
-                  <img className="btnImg nextA" src={"/upArrow.svg"}></img>
+                  <ChevronRight className="btnImg" />
                 </button>
               </div>
             </div>
           </div>
 
           <div className="idCalenderPicker">
-            <DatePicker
-              onSubmit={onSubmit}
-              setYear={setYear}
-              setMonth={setMonth}
-              setDay={setDay}
-              year={year}
-              month={month}
-              day={day}
-            />
-            <div className="searchPickers">
+            <div className="calendarSubmitGroup">
+              <IdDatePicker
+                setDateParam={setDateParam}
+                totalCount={apodData?.totalCount}
+                setYear={setYear}
+                setMonth={setMonth}
+                setDay={setDay}
+                year={year}
+                month={month}
+                day={day}
+              />
+
+              <DatePicker
+                onSubmit={onSubmit}
+                setYear={setYear}
+                setMonth={setMonth}
+                setDay={setDay}
+                year={year}
+                month={month}
+                day={day}
+              />
               <div className="btnAndText">
                 <h6 className="calBtnText">
                   {day}
@@ -446,28 +484,15 @@ function ApodComponent({
                   See Post{" "}
                 </button>
               </div>
-
-              <IdDatePicker
-                setDateParam={setDateParam}
-                totalCount={apodData?.totalCount}
-                setYear={setYear}
-                setMonth={setMonth}
-                setDay={setDay}
-                year={year}
-                month={month}
-                day={day}
-              />
             </div>
           </div>
 
-          <div className="rVComponentHolder">
-            <h6>Recently viewed posts</h6>
-            <div className="rVComponent">
-              <RecentlyViewed
-                data={recentPictures}
-                setDateParam={setDateParam}
-              />
-            </div>
+        </div>
+
+        <div className="rVComponentHolder apodRecentFullWidth">
+          <h6>Recently viewed posts</h6>
+          <div className="rVComponent">
+            <RecentlyViewed data={recentPictures} setDateParam={setDateParam} />
           </div>
         </div>
       </div>

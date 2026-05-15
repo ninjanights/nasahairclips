@@ -20,6 +20,9 @@ import Home from "./pages/Home.jsx";
 function App() {
   const [usernameLocal, setUserNameLocal] = useState(null);
   const [favCount, setFavCount] = useState(null);
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("theme") || "dark";
+  });
   const [apodPictureData, setApodPictureData] = useState({
     by: "",
     url: "",
@@ -41,6 +44,11 @@ function App() {
       setUserNameLocal(storedUserName);
     }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem("theme", theme);
+  }, [theme]);
 
   //***** */
   const { apodData, loading, error, getApodIdFromDate } = useApod({
@@ -69,6 +77,8 @@ function App() {
         usernameLocal={usernameLocal}
         setUserNameLocal={setUserNameLocal}
         favCount={favCount}
+        theme={theme}
+        setTheme={setTheme}
       />
 
       <Routes>
@@ -94,6 +104,7 @@ function App() {
               resolutionSeek={resolutionSeek}
               setResolutionSeek={setResolutionSeek}
               apodData={apodData}
+              apodLoading={loading}
             />
           }
         />
