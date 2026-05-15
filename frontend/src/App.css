@@ -26,14 +26,15 @@ body {
 /* navbar */
 .navbarCard {
   background-color: var(--color-bg);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
   width: 100%;
   min-height: fit-content;
   align-items: center;
   justify-content: space-between;
   text-align: center;
   padding: 16px;
-  gap: 8px;
+  gap: 16px;
 }
 .navbarCard a {
   text-decoration: none;
@@ -42,6 +43,56 @@ body {
 }
 .navbarCard a:focus {
   outline: none;
+}
+.navBrandBlock {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+}
+.navNasaMark {
+  width: 54px;
+  height: 38px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.navBrandText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+.navBrandName {
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.navPageName {
+  color: var(--color-text-dim);
+  font-size: 11px;
+  font-weight: 700;
+  padding-top: 3px;
+}
+.navCenterLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  gap: 6px;
+}
+.navPill {
+  border-radius: 4px;
+  color: var(--color-text-soft);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 8px 10px;
+}
+.navPill:hover,
+.navPill.navlinkActive {
+  background-color: var(--color-surface-1);
 }
 .logoSideNavLinks {
   display: flex;
@@ -69,6 +120,29 @@ body {
   font-size: 12px;
   font-weight: bold;
   cursor: pointer;
+}
+.navActionLinks {
+  justify-self: end;
+  justify-content: flex-end;
+  font-size: 12px;
+  font-weight: bold;
+}
+.navThemeBtn {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--color-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  padding: 4px;
+}
+.navThemeBtn:focus {
+  outline: none;
 }
 
 /* picture of the day page */
@@ -350,7 +424,22 @@ body {
     font-size: 10px;
   }
   .navbarCard {
+    grid-template-columns: minmax(180px, 1fr) auto auto;
     padding-inline: 12px;
+    gap: 10px;
+  }
+  .navBrandName {
+    font-size: 16px;
+  }
+  .navNasaMark {
+    width: 46px;
+    height: 32px;
+  }
+  .navPill {
+    padding-inline: 8px;
+  }
+  .cardsDeck {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .apodContainer {
     padding-inline: 2px;
@@ -392,8 +481,61 @@ body {
 }
 
 @media (max-width: 520px) {
+  #root {
+    width: min(100% - 8px, 1320px);
+  }
+
+  .navbarCard {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    padding: 10px 4px;
+    gap: 8px;
+  }
+  .navBrandBlock,
+  .navCenterLinks,
+  .navActionLinks {
+    justify-self: stretch;
+  }
+  .navBrandBlock {
+    justify-content: flex-start;
+  }
+  .navCenterLinks {
+    grid-column: auto;
+    grid-row: auto;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .navActionLinks {
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .navBrandName {
+    font-size: 15px;
+    white-space: normal;
+  }
+  .navPageName {
+    font-size: 10px;
+  }
+  .navNasaMark {
+    width: 40px;
+    height: 28px;
+  }
+  .profileSec {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .logoutNavBtn,
+  .profileSec a {
+    font-size: 10px;
+  }
+  .cardsDeck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .apodContainer {
     --apod-control-width: 100%;
+    padding-inline: 0;
   }
 
   .apodCard,
@@ -410,6 +552,55 @@ body {
 
   .calendarBox {
     max-width: 100%;
+  }
+
+  .galleryContainer {
+    padding: 8px 0;
+  }
+  .pickAtAndGalName,
+  .galleryActions {
+    align-items: center;
+    flex-direction: row;
+  }
+  .pickAtAndGalName {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .galleryActions {
+    gap: 6px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .galleryPageIcon {
+    height: 14px;
+    width: 14px;
+  }
+  .setPickAt {
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 6px;
+    width: auto;
+  }
+  .eachPickAt,
+  .secText {
+    font-size: 10px;
+  }
+  .imagesSec,
+  .videosSec {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+  .eachImageInfo {
+    font-size: 10px;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 360px) {
+  .imagesSec,
+  .videosSec {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -764,6 +955,7 @@ input::-webkit-inner-spin-button {
 }
 .imgWrapper {
   display: flex;
+  width: 100%;
   align-items: center;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -1403,11 +1595,10 @@ input::-webkit-inner-spin-button {
 
 .cardsDeck {
   align-items: stretch;
-  flex-wrap: wrap;
-  justify-content: center;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   width: 100%;
-  gap: 4px;
+  gap: 6px;
   padding-block: 12px;
 }
 .newsDashboardPage {
@@ -1425,6 +1616,16 @@ input::-webkit-inner-spin-button {
   flex-direction: column;
   width: 100%;
   gap: 12px;
+}
+@media (max-width: 1200px) {
+  .cardsDeck {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .cardsDeck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .navlink {
   color: white;
@@ -1545,5 +1746,247 @@ input::-webkit-inner-spin-button {
   align-items: center;
   flex-direction: column;
   gap: 8px;
+}
+
+@media (max-width: 520px) {
+  #root {
+    width: min(100% - 8px, 1320px);
+  }
+
+  .navbarCard {
+    align-items: stretch;
+    gap: 8px;
+    grid-template-columns: auto 1fr;
+    padding: 10px 4px;
+  }
+  .navBrandBlock {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .navBrandName {
+    font-size: 15px;
+    white-space: normal;
+  }
+  .navCenterLinks {
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: flex-start;
+    width: auto;
+  }
+  .navActionLinks {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-end;
+    width: auto;
+  }
+  .profileSec {
+    flex-wrap: nowrap;
+    gap: 6px;
+    justify-content: flex-end;
+    width: auto;
+  }
+  .navPill,
+  .profileSec a,
+  .loginNav {
+    font-size: 11px;
+    padding: 6px 4px;
+    white-space: nowrap;
+  }
+  .loginNav {
+    background-color: transparent;
+  }
+  .navThemeBtn {
+    padding: 2px;
+  }
+
+  .apodContainer {
+    --apod-control-width: 100%;
+    padding-inline: 0;
+  }
+  .apodCard,
+  .apodControl,
+  .idCalenderPicker,
+  .calendarSubmitGroup {
+    flex-basis: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .galleryContainer {
+    padding: 8px 0;
+  }
+  .pickAtAndGalName,
+  .galleryActions {
+    align-items: center;
+    flex-direction: row;
+  }
+  .pickAtAndGalName {
+    gap: 8px;
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+  .galleryActions {
+    flex: 1;
+    gap: 8px;
+    justify-content: flex-end;
+    min-width: 0;
+    width: auto;
+  }
+  .setPickAt {
+    flex-direction: row;
+    gap: 8px;
+    justify-content: flex-end;
+    width: auto;
+  }
+  .galleryPageBtns {
+    flex: 0 0 auto;
+  }
+  .galleryPageIcon {
+    height: 14px;
+    width: 14px;
+  }
+  .eachPickAt,
+  .secText {
+    font-size: 10px;
+  }
+  .imagesSec,
+  .videosSec {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+  .eachImageInfo {
+    font-size: 11px;
+    opacity: 1;
+  }
+
+  .newsDashboardPage {
+    padding: 4px 0;
+  }
+  .cardApod,
+  .cardEvents,
+  .cardJoin {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .imagesSec,
+  .videosSec,
+  .cardsDeck {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    font-size: 12px;
+  }
+
+  button,
+  input,
+  textarea,
+  select,
+  .navPill,
+  .profileSec a,
+  .loginNav,
+  .logoutNavBtn,
+  .eachPickAt,
+  .secText {
+    font-size: 12px;
+  }
+
+  p,
+  span,
+  li,
+  .cardRead,
+  .explanation,
+  .unknownMedia,
+  .eachImageInfo,
+  .infoNameOutSide,
+  .infoDateId {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  h4,
+  h5,
+  h6,
+  .navPageName,
+  .pageHeading h2,
+  .pageHeading p {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .navBrandName {
+    font-size: 16px;
+  }
+
+  .homeCards {
+    align-items: stretch;
+    gap: 8px;
+    padding: 4px 0 12px;
+    width: 100%;
+  }
+  .cardApod,
+  .cardEvents,
+  .cardJoin {
+    align-items: center;
+    flex-direction: row;
+    gap: 10px;
+    padding: 14px;
+  }
+  .sideA {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+  .sideB {
+    flex: 0 0 108px;
+    width: 108px;
+  }
+  .sideB {
+    align-items: center;
+    margin: 0;
+    padding-right: 0;
+  }
+  .cardFor,
+  .cardForC,
+  .cardForFlav {
+    padding-left: 0;
+  }
+  .cardFor {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .cardRead {
+    font-size: 11px;
+    line-height: 1.35;
+    margin: 8px 0 10px;
+    max-width: none;
+  }
+  .flavs {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .flavs span {
+    background-color: var(--color-surface-1);
+    border-radius: 4px;
+    padding: 4px 6px;
+  }
+  .cardForC {
+    display: inline-block;
+    padding-top: 10px;
+  }
+  .cardIcon {
+    height: 64px;
+  }
+  .sideB .imgWrapper {
+    max-width: 96px;
+  }
+  .picName,
+  .picBy {
+    text-align: center;
+  }
 }
 

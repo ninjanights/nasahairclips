@@ -1,8 +1,8 @@
-import React, { useMemo, useContext, useEffect, useState } from "react";
+import React, { useMemo, useEffect, useState } from "react";
 
 import {
   DonkiCard,
-  CmeList,
+  DonkiEventIcon,
   IndieFlrGis,
   EachEvent,
 } from "../components/donki/DonkiCard.jsx";
@@ -25,11 +25,10 @@ function NewsDashboard() {
 
   useEffect(() => {
     fetchEachEvent(eventType);
-  }, [eventType]);
+  }, [eventType, fetchEachEvent]);
 
   const handleEventClick = (type) => {
     setEventType(type);
-    fetchEachEvent(type);
   };
   // **
 
@@ -116,106 +115,24 @@ function NewsDashboard() {
 
   return (
     <div className="newsDashboardPage">
-      <div className="dataBlocks">
-        <h6>Seperated Events</h6>
-      </div>
-      <div className="eachEventContainer">
-        <div className="eachTagLine">
-          <div className="eachBtnsAndDes">
-            <div className="eachEBtns">
-              <button
-                onClick={() => handleEventClick("GST")}
-                className={`eEvtBtn ${
-                  eventType === "GST" ? "activeEachEvt" : ""
-                }`}
-              >
-                <div className="iconTag">
-                  <img className="smallIcon" src="sunMetrix.svg"></img>
-                  <span className="secSubTextii">GST</span>
-                </div>
-              </button>
+      <div
+        className={`donkiTopLine ${
+          loading || loadingEach ? "donkiTopLineActive" : ""
+        }`}
+      />
 
-              <button
-                onClick={() => handleEventClick("SEP")}
-                className={`eEvtBtn ${
-                  eventType === "SEP" ? "activeEachEvt" : ""
-                }`}
-              >
-                <div className="iconTag">
-                  <img className="smallIcon" src="sunMetrix.svg"></img>
-                  <span className="secSubTextii">SEP</span>
-                </div>
-              </button>
-
-              <button
-                onClick={() => handleEventClick("IPS")}
-                className={`eEvtBtn ${
-                  eventType === "IPS" ? "activeEachEvt" : ""
-                }`}
-              >
-                <div className="iconTag">
-                  <img className="smallIcon" src="sunMetrix.svg"></img>
-                  <span className="secSubTextii">IPS</span>
-                </div>
-              </button>
-            </div>
-            <p>{eventInfo[eventType]?.description} </p>
-          </div>
-          <span className="favCount">{data.length}</span>
-        </div>
-
-        <EachEvent
-          evt={data}
-          load={loadingEach}
-          err={errorEach}
-          evtType={eventType}
+      {selectedCme && (
+        <DonkiCard
+          cme={selectedCme}
+          setSelectedCme={setSelectedCme}
+          cmeRelated={selectedRelated}
+          cmes={cmeData}
         />
-      </div>
+      )}
 
-      <div className="dataBlocks">
-        <h6>Each CME & Linked Events</h6>
-      </div>
-
-      <h4>Coronal Mass Ejections</h4>
-      <span className="" style={{ color: "hsl(0, 0%, 40%)" }}>
-        CME are huge bubbles of gas threaded with magnetic field lines that are
-        ejected from the Sun over the course of several hours.
-      </span>
+      {loading && <div className="loadingLine donkiLoadingLine" />}
 
       <div className="dashboardDonki">
-        <div className="cardsDeck">
-          {cmeData && cmeData.length === 0 ? (
-            <span className="secText">Loading CME Events</span>
-          ) : (
-            cmeData &&
-            cmeData.map((cme, idx) => {
-              const relatedToCme = getRelatedToCme(cme);
-              return (
-                <CmeList
-                  key={idx}
-                  idx={idx}
-                  cme={cme}
-                  rToCme={relatedToCme}
-                  isSelected={selectedCme?.activityID === cme.activityID}
-                  onSelect={() => {
-                    setSelectedCme(cme);
-                    setSelectedRelated(relatedToCme);
-                  }}
-                />
-              );
-            })
-          )}
-        </div>
-
-        {selectedCme && (
-          <DonkiCard
-            cme={selectedCme}
-            setSelectedCme={setSelectedCme}
-            cmeRelated={selectedRelated}
-            cmes={cmeData}
-          />
-        )}
-
         <div className="indiesContainer">
           <div className="dataBlocks">
             <h6>
@@ -230,6 +147,8 @@ function NewsDashboard() {
             </h6>
           </div>
 
+          {loading && <div className="loadingLine donkiLoadingLine" />}
+
           <IndieFlrGis
             flr={indieEvents.flr}
             sep={indieEvents.sep}
@@ -237,6 +156,71 @@ function NewsDashboard() {
             ips={indieEvents.ips}
           />
         </div>
+      </div>
+
+      {loadingEach && <div className="loadingLine donkiLoadingLine" />}
+
+      <div className="dataBlocks">
+        <h6>Separated Events</h6>
+      </div>
+      <div className="eachEventContainer">
+        <div className="eachTagLine">
+          <div className="eachBtnsAndDes">
+            <div className="eachEBtns">
+              <button
+                onClick={() => handleEventClick("GST")}
+                className={`eEvtBtn ${
+                  eventType === "GST" ? "activeEachEvt" : ""
+                }`}
+              >
+                <div className="iconTag">
+                  <DonkiEventIcon type="GST" />
+                  <span className="secSubTextii">GST</span>
+                </div>
+              </button>
+
+              <button
+                onClick={() => handleEventClick("SEP")}
+                className={`eEvtBtn ${
+                  eventType === "SEP" ? "activeEachEvt" : ""
+                }`}
+              >
+                <div className="iconTag">
+                  <DonkiEventIcon type="SEP" />
+                  <span className="secSubTextii">SEP</span>
+                </div>
+              </button>
+
+              <button
+                onClick={() => handleEventClick("IPS")}
+                className={`eEvtBtn ${
+                  eventType === "IPS" ? "activeEachEvt" : ""
+                }`}
+              >
+                <div className="iconTag">
+                  <DonkiEventIcon type="IPS" />
+                  <span className="secSubTextii">IPS</span>
+                </div>
+              </button>
+            </div>
+            <div className="selectedEventCopy">
+              <div className="eventTitleCount">
+                <h6>{eventInfo[eventType]?.title}</h6>
+                <span className="favCount">{data.length}</span>
+              </div>
+              <p>{eventInfo[eventType]?.description}</p>
+            </div>
+          </div>
+        </div>
+
+        {loadingEach && <div className="loadingLine donkiLoadingLine" />}
+
+        <EachEvent
+          evt={data}
+          load={loadingEach}
+          err={errorEach}
+          evtType={eventType}
+        />
       </div>
     </div>
   );

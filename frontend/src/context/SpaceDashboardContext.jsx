@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
 const SpaceDashboardContext = createContext();
 
@@ -10,7 +10,10 @@ export function SpaceDashboardProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  async function fetchDashboardData() {
+  const fetchDashboardData = useCallback(async (force = false) => {
+    if (!force && donkiDataCtx) return donkiDataCtx;
+    if (loading) return donkiDataCtx;
+
     setLoading(true);
     setError(null);
     try {
@@ -20,24 +23,36 @@ export function SpaceDashboardProvider({ children }) {
       setDonkiDataCtx(j.donki);
       setNasaTechDataCtx(j.nasaNews);
       setSpaceXDataCtx(j.spaceX);
+      return j.donki;
     } catch (err) {
       setError(err.message);
+      return null;
     } finally {
       setLoading(false);
     }
-  }
+  }, [donkiDataCtx, loading]);
+
+  const value = useMemo(
+    () => ({
+      donkiDataCtx,
+      nasaTechDataCtx,
+      spaceXDataCtx,
+      loading,
+      error,
+      fetchDashboardData,
+    }),
+    [
+      donkiDataCtx,
+      error,
+      fetchDashboardData,
+      loading,
+      nasaTechDataCtx,
+      spaceXDataCtx,
+    ]
+  );
 
   return (
-    <SpaceDashboardContext.Provider
-      value={{
-        donkiDataCtx,
-        nasaTechDataCtx,
-        spaceXDataCtx,
-        loading,
-        error,
-        fetchDashboardData,
-      }}
-    >
+    <SpaceDashboardContext.Provider value={value}>
       {children}
     </SpaceDashboardContext.Provider>
   );

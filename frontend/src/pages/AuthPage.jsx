@@ -148,7 +148,7 @@ function AuthPage({ setUserNameLocal }) {
             gradientUnits="userSpaceOnUse"
           >
             <stop offset="0%" stopColor="transparent" />
-            <stop offset="50%" stopColor="rgb(0, 180, 160)" />
+            <stop offset="50%" stopColor="var(--color-accent)" />
             <stop offset="100%" stopColor="transparent" />
           </linearGradient>
         </defs>

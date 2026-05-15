@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, NavLink } from "react-router-dom";
+import { Link, useLocation, useNavigate, NavLink } from "react-router-dom";
 import { Moon, Sun } from "lucide-react";
 import { deleteAccHelper } from "../api/auth";
 import { useSpaceDashboard } from "../context/SpaceDashboardContext";
 
 function NavBar({ usernameLocal, setUserNameLocal, favCount, theme, setTheme }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showLetterMenu, setShowLetterMenu] = useState(false);
@@ -13,16 +14,8 @@ function NavBar({ usernameLocal, setUserNameLocal, favCount, theme, setTheme }) 
   const [deletePass, setDeletePass] = useState("");
   const [deleteMessage, setDeleteMessage] = useState("");
   const [showDeleteForm, setShowDeleteForm] = useState(false);
-  const [deleteSuccess, setDeleteSuccess] = useState(false);
 
-  const {
-    donkiDataCtx,
-    nasaTechDataCtx,
-    spaceXDataCtx,
-    loading,
-    error,
-    fetchDashboardData,
-  } = useSpaceDashboard();
+  const { fetchDashboardData } = useSpaceDashboard();
 
   // click logout
   const handleLogOut = () => {
@@ -40,6 +33,20 @@ function NavBar({ usernameLocal, setUserNameLocal, favCount, theme, setTheme }) 
     setShowUserMenu((prev) => !prev);
     setShowLetterMenu(false);
   };
+
+  const pageTitles = {
+    "/nasahairclips": "Objects from NASA",
+    "/apod": "Picture of the Day",
+    "/newsdashboard": "Sun's Mood",
+    "/favourites": "Favourites",
+    "/letters": "Letters",
+    "/auth/login": "Hello World",
+    "/auth/signup": "Hello World",
+  };
+
+  const pageTitle =
+    pageTitles[location.pathname] ||
+    (location.pathname.startsWith("/auth") ? "Account" : "Objects from NASA");
 
   // click sub un sub
   const toggleEmailSub = async () => {
@@ -76,14 +83,13 @@ function NavBar({ usernameLocal, setUserNameLocal, favCount, theme, setTheme }) 
 
     if (!deletePass.trim()) {
       setDeleteMessage("Plsease enter your password");
-      setDeleteSuccess(false);
+      return;
     }
 
     try {
       const res = await deleteAccHelper(deletePass);
       if (res.success) {
         setDeleteMessage(res.message);
-        setDeleteSuccess(true);
         localStorage.clear();
         setUserNameLocal(null);
         navigate("/apod");
@@ -92,56 +98,44 @@ function NavBar({ usernameLocal, setUserNameLocal, favCount, theme, setTheme }) 
       }
     } catch (e) {
       setDeleteMessage(e.message);
-      setDeleteSuccess(false);
     }
   };
 
   return (
     <nav className="navbarCard">
-      <ul className="logoSideNavLinks">
-        <li className="mainLogo nitem">
-          <NavLink
-            to="/nasahairclips"
-            className={({ isActive }) =>
-              isActive ? "navlinkActive" : "navLink"
-            }
-          >
-            NASA Hair Clips
-          </NavLink>
-        </li>
-      </ul>
+      <NavLink to="/nasahairclips" className="navBrandBlock">
+        <img src="/lineNasa.svg" alt="NASA" className="navNasaMark" />
+        <span className="navBrandText">
+          <span className="navBrandName">NASA Hair Clips</span>
+          <span className="navPageName">{pageTitle}</span>
+        </span>
+      </NavLink>
 
-      <ul className="navLinks">
-        <div className="navProfileArea">
-          <li className="profileSec nitem">
-            <NavLink
-              to="/apod"
-              className={({ isActive }) =>
-                isActive ? "navlinkActive" : "navLink"
-              }
-            >
-              Picture of the Day
-            </NavLink>
-          </li>
+      <div className="navCenterLinks" aria-label="Primary navigation">
+        <NavLink
+          to="/apod"
+          className={({ isActive }) =>
+            isActive ? "navPill navlinkActive" : "navPill"
+          }
+        >
+          Gallery
+        </NavLink>
 
-          <li className="profileSec nitem">
-            <NavLink
-              to="/newsdashboard"
-              onClick={fetchDashboardData}
-              className={({ isActive }) =>
-                isActive ? "navlinkActive" : "navLink"
-              }
-            >
-              Events
-            </NavLink>
-          </li>
-        </div>
-      </ul>
+        <NavLink
+          to="/newsdashboard"
+          onClick={() => fetchDashboardData()}
+          className={({ isActive }) =>
+            isActive ? "navPill navlinkActive" : "navPill"
+          }
+        >
+          Events
+        </NavLink>
+      </div>
 
-      <ul className="navLinks">
+      <div className="navLinks navActionLinks">
         {usernameLocal ? (
           <div className="navProfileArea">
-            <li className="profileSec">
+            <div className="profileSec">
               <NavLink
                 to="/favourites"
                 end
@@ -253,57 +247,42 @@ function NavBar({ usernameLocal, setUserNameLocal, favCount, theme, setTheme }) 
               )}
 
               <button className="logoutNavBtn nitem" onClick={handleLogOut}>
-                Log out
+                Log Out
               </button>
-            </li>
+            </div>
           </div>
         ) : (
           <div className="profileSec">
-            <li>
-              <Link to="/auth/signup">Sign Up</Link>
-            </li>
-            <li className="loginNav">
+            <Link to="/auth/signup">Sign Up</Link>
+            <span className="loginNav">
               <Link to="/auth/login">Log In</Link>
-            </li>
+            </span>
           </div>
         )}
-        <li>
-          <button
-            aria-label={`Switch to ${
-              theme === "dark" ? "light" : "dark"
-            } theme`}
-            className="inline-flex shrink-0 translate-y-[1px] cursor-pointer items-center justify-center whitespace-nowrap border-0 bg-transparent p-0 align-middle leading-none outline-none"
-            onClick={toggleTheme}
-            style={{
-              appearance: "none",
-              WebkitAppearance: "none",
-              background: "transparent",
-              border: "none",
-              boxShadow: "none",
-              lineHeight: 0,
-              outline: "none",
-            }}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-            type="button"
-          >
-            {theme === "dark" ? (
-              <Sun
-                size={18}
-                color="var(--color-text)"
-                fill="var(--color-text)"
-                strokeWidth={1.8}
-              />
-            ) : (
-              <Moon
-                size={18}
-                color="var(--color-text)"
-                fill="var(--color-text)"
-                strokeWidth={1.8}
-              />
-            )}
-          </button>
-        </li>
-      </ul>
+        <button
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          className="navThemeBtn"
+          onClick={toggleTheme}
+          title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          type="button"
+        >
+          {theme === "dark" ? (
+            <Sun
+              size={18}
+              color="var(--color-text)"
+              fill="var(--color-text)"
+              strokeWidth={1.8}
+            />
+          ) : (
+            <Moon
+              size={18}
+              color="var(--color-text)"
+              fill="var(--color-text)"
+              strokeWidth={1.8}
+            />
+          )}
+        </button>
+      </div>
     </nav>
   );
 }

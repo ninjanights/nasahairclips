@@ -3,6 +3,8 @@ import axios from "axios";
 
 const First_Apod_Date = new Date("1995-06-16");
 const today = new Date();
+const imageGalleryCache = new Map();
+
 // random date
 function getRandomApodDate() {
   const start = First_Apod_Date.getTime();
@@ -13,11 +15,13 @@ function getRandomApodDate() {
 }
 
 function useFetchImgOnly({ count = 18, apiKey, pickAt, enabled = true }) {
-  const [images, setImages] = useState([]);
+  const cacheKey = `${apiKey}:${count}:${pickAt}`;
+  const cached = imageGalleryCache.get(cacheKey);
+  const [images, setImages] = useState(cached?.items || []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const currentDateRef = useRef(null);
+  const currentDateRef = useRef(cached?.currentDate || null);
 
   // fetch 1 batch of data
   const fetchBatch = useCallback(
@@ -101,22 +105,37 @@ function useFetchImgOnly({ count = 18, apiKey, pickAt, enabled = true }) {
 
         currentDateRef.current = currentDate;
 
-        setImages((prev) => [...prev, ...imgArr]);
+        setImages((prev) => {
+          const nextImages = [...prev, ...imgArr];
+          imageGalleryCache.set(cacheKey, {
+            currentDate,
+            items: nextImages,
+          });
+          return nextImages;
+        });
       } catch (e) {
         setError(e);
       } finally {
         setLoading(false);
       }
     },
-    [count, apiKey, enabled, pickAt]
+    [count, apiKey, enabled, pickAt, cacheKey]
   );
 
   useEffect(() => {
     if (!enabled) return;
+
+    const cachedBatch = imageGalleryCache.get(cacheKey);
+    if (cachedBatch) {
+      currentDateRef.current = cachedBatch.currentDate;
+      setImages(cachedBatch.items);
+      return;
+    }
+
     currentDateRef.current = null;
     setImages([]);
     fetchBatch(pickAt);
-  }, [enabled, fetchBatch, pickAt]);
+  }, [cacheKey, enabled, fetchBatch, pickAt]);
 
   return { images, loading, error, fetchMore: () => fetchBatch(pickAt) };
 }

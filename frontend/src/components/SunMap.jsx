@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-export default function SunMap({
-  cmes,
-  cmeRelated,
-  selectedCme,
-  setSelectedCme,
-  percentageComplete,
-}) {
+export default function SunMap({ cmes, selectedCme, setSelectedCme }) {
   const [showBack, setShowBack] = useState(false);
   const [cme, setCme] = useState([]);
   const [minSpeed, setMinSpeed] = useState(null);
@@ -21,6 +15,7 @@ export default function SunMap({
           lat: analyses.latitude,
           lon: analyses.longitude,
           speed: analyses.speed,
+          startTime: cme.startTime,
           cmeId: cme.activityID,
         };
       }
@@ -39,10 +34,29 @@ export default function SunMap({
     if (speed <= 400) color = "rgba(255, 225, 0, 0.5)"; // low
     else if (speed < 800) color = "rgba(255, 123, 0, 0.5)"; // mid
 
-    const normalized = (speed - minSpeed) / (maxSpeed - minSpeed);
+    const speedRange = maxSpeed - minSpeed;
+    const normalized = speedRange === 0 ? 0.5 : (speed - minSpeed) / speedRange;
     const r = minSize + normalized * (maxSize - minSize);
 
     return { r, color };
+  };
+
+  const stormRingColor = (speed) => {
+    if (speed <= 400) return "var(--color-accent)";
+    if (speed < 800) return "#b7892d";
+    return "#d94b4b";
+  };
+
+  const stormProgress = (startTime, speed) => {
+    if (!startTime || !speed) return 0;
+
+    const earthSunDistanceKm = 149597870;
+    const travelMs = (earthSunDistanceKm / speed) * 1000;
+    const startMs = new Date(startTime).getTime();
+
+    if (Number.isNaN(startMs)) return 0;
+
+    return Math.min(100, Math.max(0, ((Date.now() - startMs) / travelMs) * 100));
   };
 
   useEffect(() => {
@@ -71,11 +85,11 @@ export default function SunMap({
     function updateRadius() {
       const screenSize = window.innerWidth;
       if (screenSize < 420) {
-        setRadius(112);
+        setRadius(150);
       } else if (screenSize < 1024) {
-        setRadius(140);
+        setRadius(160);
       } else {
-        setRadius(180);
+        setRadius(220);
       }
     }
     updateRadius();
@@ -151,7 +165,7 @@ export default function SunMap({
           cx="0"
           cy="0"
           r={radius}
-          fill=" hsl(0, 0%, 8%)"
+          fill="hsl(0, 0%, 14%)"
           stroke=" hsl(0, 0%, 50%)"
           strokeWidth="1"
         />
@@ -238,7 +252,11 @@ export default function SunMap({
 
             const isSelected = selectedCme?.activityID === p.cmeId;
             const circumference = 2 * Math.PI * (r + 1);
-            const dash = (percentageComplete / 100) * circumference;
+            const progress = stormProgress(p.startTime, p.speed);
+            const dash = (progress / 100) * circumference;
+            const ringColor = stormRingColor(p.speed);
+            const pinFill = isSelected ? "var(--color-text)" : color;
+            const labelFill = isSelected ? "var(--color-bg)" : "black";
 
             return (
               <g key={i}>
@@ -246,37 +264,34 @@ export default function SunMap({
                   cx={x}
                   cy={y}
                   r={r}
-                  fill={color}
+                  fill={pinFill}
                   onClick={() => handleSelectCme(p.cmeId)}
                   style={{ cursor: "pointer" }}
                 ></circle>
 
-                {isSelected && (
-                  <g>
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={r + 1}
-                      fill="none"
-                      stroke="rgba(255, 255, 255, 0.5)"
-                      strokeWidth={2}
-                      strokeDasharray={circumference}
-                      strokeDashoffset={circumference - dash}
-                      transform={`rotate(-90 ${x} ${y})`}
-                      style={{
-                        transition: "stroke-dashoffset 1s ease-out",
-                      }}
-                    >
-                      {" "}
-                    </circle>
-                  </g>
-                )}
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={r + 1}
+                  fill="none"
+                  stroke={ringColor}
+                  strokeWidth={1}
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={circumference - dash}
+                  transform={`rotate(-90 ${x} ${y})`}
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
+                  style={{
+                    transition: "stroke-dashoffset 1s ease-out",
+                  }}
+                />
 
                 <text
                   x={x - 6}
                   y={y - 1}
                   fontSize={8}
-                  fill="black"
+                  fill={labelFill}
                   pointerEvents="none"
                 >
                   {p.lat}°
@@ -285,7 +300,7 @@ export default function SunMap({
                   x={x - 6}
                   y={y + 7}
                   fontSize={8}
-                  fill="black"
+                  fill={labelFill}
                   pointerEvents="none"
                 >
                   {p.lon}°

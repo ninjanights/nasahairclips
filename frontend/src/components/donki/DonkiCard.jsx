@@ -1,6 +1,148 @@
 import React, { useState, useEffect } from "react";
+import {
+  Activity,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  Crosshair,
+  Flame,
+  Gauge,
+  Magnet,
+  MapPin,
+  Radar,
+  RadioTower,
+  Sun,
+  Telescope,
+  Zap,
+} from "lucide-react";
 import "./cme.css";
 import SunMap from "../SunMap";
+
+function DonkiEventIcon({ type }) {
+  const Icon =
+    type === "CME"
+      ? Sun
+      : type === "FLR"
+      ? Flame
+      : type === "GST"
+      ? Magnet
+      : type === "SEP"
+      ? Zap
+      : type === "IPS"
+      ? RadioTower
+      : Activity;
+
+  return <Icon className="smallIcon" />;
+}
+
+function formatShortDateTime(value) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "N/A";
+
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function getDonkiEventDate(value) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "N/A";
+
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function getDonkiEventTime(value) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "N/A";
+
+  return date.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function getEventNumber(id, type) {
+  if (!id) return "N/A";
+  const match = id.match(new RegExp(`${type}-(\\d+)`));
+  return match ? `#${match[1]}` : id.split("T").pop() || id;
+}
+
+function getInstrumentNames(instruments) {
+  const names =
+    instruments
+      ?.map((ins) => ins?.displayName)
+      .filter(Boolean)
+      .slice(0, 2)
+      .join(", ") || "N/A";
+
+  return instruments?.length > 2 ? `${names} +${instruments.length - 2}` : names;
+}
+
+function RelatedEventCard({ event }) {
+  return (
+    <div className="rFlr relatedEventCard">
+      <div className="separatedEventHead">
+        <div className="separatedEventTitle">
+          <DonkiEventIcon type={event.type} />
+          <div>
+            <h6 className="separatedEventName">
+              {event.type} {event.eventNo}
+            </h6>
+            <span className="pVal">{event.title}</span>
+          </div>
+        </div>
+        <div className="separatedMetric">
+          <span>{event.metricLabel}</span>
+          <strong>{event.metric}</strong>
+        </div>
+      </div>
+
+      <div className="separatedWhen">
+        <Clock className="cmeFactIcon" />
+        <span>{event.date}</span>
+        <strong>{event.time}</strong>
+      </div>
+
+      <div className="separatedFacts">
+        {event.facts.map((fact) => {
+          const FactIcon = fact.icon;
+
+          return (
+            <div className="separatedFact" key={fact.label}>
+              <FactIcon className="cmeFactIcon" />
+              <span className="pKey">{fact.label}</span>
+              <span className="pVal">{fact.value}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CmeFact({ icon: Icon, label, value, subValue }) {
+  return (
+    <div className="cmeFact">
+      <Icon className="cmeFactIcon" />
+      <div className="cmeFactText">
+        <span className="boxText">{label}</span>
+        <strong>{value || "N/A"}</strong>
+        {subValue && <span className="smallSpan">{subValue}</span>}
+      </div>
+    </div>
+  );
+}
+
 function EachEvent({ evt, load, err, evtType }) {
   console.log("evetn", evt);
 
@@ -8,151 +150,222 @@ function EachEvent({ evt, load, err, evtType }) {
   if (err) return <p style={{ color: "red" }}>{err}</p>;
   if (!evt || evt.length === 0)
     return (
-      <p style={{ color: "green" }}>Theres no {evtType} in last 30 days.</p>
+      <p style={{ color: "var(--color-text-muted)" }}>
+        Theres no {evtType} in last 30 days.
+      </p>
     );
+
+  const titles = {
+    GST: "Geomagnetic Storms",
+    SEP: "Solar Energetic Particles",
+    IPS: "Interplanetary Shocks",
+  };
+
+  const cards = evt.map((item) => {
+    if (evtType === "GST") {
+      const kpIndex = item.allKpIndex?.[0]?.kpIndex ?? "N/A";
+      return {
+        id: item.gstID,
+        eventNo: getEventNumber(item.gstID, "GST"),
+        typeLabel: "GST",
+        title: "Magnetic field disturbance",
+        metricLabel: "KP",
+        metric: kpIndex,
+        date: getDonkiEventDate(item.startTime),
+        time: getDonkiEventTime(item.startTime),
+        facts: [
+          {
+            icon: Magnet,
+            label: "Storm",
+            value:
+              kpIndex === "N/A"
+                ? "N/A"
+                : Number(kpIndex) >= 6
+                ? "Strong"
+                : "Moderate",
+          },
+          {
+            icon: Telescope,
+            label: "Source",
+            value: item.allKpIndex?.[0]?.source || "N/A",
+          },
+        ],
+      };
+    }
+
+    if (evtType === "SEP") {
+      return {
+        id: item.sepID,
+        eventNo: getEventNumber(item.sepID, "SEP"),
+        typeLabel: "SEP",
+        title: "High energy particles",
+        metricLabel: "Flux",
+        metric: item.maxFlux || "N/A",
+        date: getDonkiEventDate(item.eventTime),
+        time: getDonkiEventTime(item.eventTime),
+        facts: [
+          {
+            icon: Clock,
+            label: "Peak",
+            value: formatShortDateTime(item.maxFluxTime),
+          },
+          { icon: MapPin, label: "Location", value: item.location || "N/A" },
+          {
+            icon: Telescope,
+            label: "Seen by",
+            value: getInstrumentNames(item.instruments),
+          },
+        ],
+      };
+    }
+
+    return {
+      id: item.activityID,
+      eventNo: getEventNumber(item.activityID, "IPS"),
+      typeLabel: "IPS",
+      title: "Solar wind shock",
+      metricLabel: "Event",
+      metric: "Shock",
+      date: getDonkiEventDate(item.eventTime),
+      time: getDonkiEventTime(item.eventTime),
+      facts: [
+        { icon: MapPin, label: "Location", value: item.location || "N/A" },
+        {
+          icon: Telescope,
+          label: "Seen by",
+          value: getInstrumentNames(item.instruments),
+        },
+      ],
+    };
+  });
 
   return (
     <div className="eachEvtCardsBox">
-      {/* gst */}
-      {evtType === "GST" && (
-        <div className="eachEvtCards">
-          <h6 className="eachTitle">Geomagnetic Storm</h6>
-          <div className="cardR">
-            {evt.map((item, idx) => (
-              <div key={idx} className="eachEvtCard">
-                <div className="flrIdRange">
-                  <div className="evtNameId">
-                    <img className="smallIcon" src="comet.svg"></img>
-                    <h6 className="dId">{item.gstID}</h6>
+      <div className="eachEvtCards">
+        <h6 className="eachTitle">{titles[evtType]}</h6>
+        <div className="cardR">
+          {cards.map((item) => (
+            <div key={item.id} className="eachEvtCard separatedEventCard">
+              <div className="separatedEventHead">
+                <div className="separatedEventTitle">
+                  <DonkiEventIcon type={evtType} />
+                  <div>
+                    <h6 className="separatedEventName">
+                      {item.typeLabel} {item.eventNo}
+                    </h6>
+                    <span className="pVal">{item.title}</span>
                   </div>
-
-                  <span className="range">
-                    {item.allKpIndex?.[0]?.kpIndex ?? "N/A"}
-                  </span>
                 </div>
-
-                <div className="pTable">
-                  <div className="pRow">
-                    <span className="pKey">Start Time:</span>
-                    <p className="pVal">
-                      {new Date(item.startTime).toLocaleString()}
-                    </p>
-                  </div>
-
-                  <div className="pRow">
-                    <span className="pKey">Source:</span>
-                    <p className="pVal">{item.allKpIndex?.[0]?.source}</p>
-                  </div>
+                <div className="separatedMetric">
+                  <span>{item.metricLabel}</span>
+                  <strong>{item.metric}</strong>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* sep */}
-      {evtType === "SEP" && (
-        <div className="eachEvtCards">
-          <h6 className="eachTitle">Solar Energetic Particles</h6>
-          <div className="cardR">
-            {evt.map((item, idx) => (
-              <div key={idx} className="eachEvtCard">
-                <div className="flrIdRange">
-                  <div className="evtNameId">
-                    <img className="smallIcon" src="comet.svg"></img>
-                    <h6 className="dId">{item.sepID}</h6>
-                  </div>
+              <div className="separatedWhen">
+                <Clock className="cmeFactIcon" />
+                <span>{item.date}</span>
+                <strong>{item.time}</strong>
+              </div>
 
-                  <span className="range">{item.maxFlux ?? "N/A"}</span>
-                </div>
+              <div className="separatedFacts">
+                {item.facts.map((fact) => {
+                  const FactIcon = fact.icon;
 
-                <div className="pTable">
-                  <div className="pRow">
-                    <span className="pKey">Event Time:</span>
-                    <p className="pVal">
-                      {new Date(item.eventTime).toLocaleString()}
-                    </p>
-                  </div>
-
-                  <div className="pRow">
-                    <span className="pKey">Max Flux:</span>
-                    <p className="pVal">{item?.maxFlux || ""}</p>
-                  </div>
-
-                  <div className="pRow">
-                    <span className="pKey">Max Flux Time:</span>
-                    <p className="pVal">
-                      {item?.maxFluxTime
-                        ? new Date(item.maxFluxTime).toLocaleString()
-                        : "N/A"}
-                    </p>
-                  </div>
-
-                  <div className="pRow">
-                    <span className="pKey">Location:</span>
-                    <p className="pVal">{item?.location || ""}</p>
-                  </div>
-
-                  <div className="pRow">
-                    <span className="pKey">Instruments:</span>
-                    <div className="insHold">
-                      {item?.instruments?.map((ins, i) => (
-                        <p className="iIns" key={i}>
-                          {ins?.displayName}
-                        </p>
-                      ))}
+                  return (
+                    <div className="separatedFact" key={fact.label}>
+                      <FactIcon className="cmeFactIcon" />
+                      <span className="pKey">{fact.label}</span>
+                      <span className="pVal">{fact.value}</span>
                     </div>
-                  </div>
-                </div>
+                  );
+                })}
               </div>
-            ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function IndieSection({ type, title, description, events, open, onToggle }) {
+  if (!events || events.length === 0) return null;
+
+  return (
+    <div className="flrSec indieEventGroup">
+      <button className="tBtnAndDes indieEventToggle" onClick={onToggle}>
+        <div className="countAndSeek indieEventIntro">
+          <div className="iconTag">
+            <DonkiEventIcon type={type} />
+            <span className="secSubTextii">{type}</span>
+          </div>
+          <div className="indieEventCopy">
+            <div className="eventTitleCount">
+              <h6>{title}</h6>
+              <span className="favCount">{events.length}</span>
+            </div>
+            <p className="iItemDes">{description}</p>
           </div>
         </div>
-      )}
+        <div className="countAndSeek">
+          {open ? (
+            <ChevronUp className="noteToggleIcon" />
+          ) : (
+            <ChevronDown className="noteToggleIcon" />
+          )}
+        </div>
+      </button>
 
-      {/* ips */}
-      {evtType === "IPS" && (
-        <div className="eachEvtCards">
-          <h6 className="eachTitle">Interplanetary Shock</h6>
-          <div className="cardR">
-            {evt.map((item, idx) => (
-              <div key={idx} className="eachEvtCard">
-                <div className="flrIdRange">
-                  <div className="evtNameId">
-                    <img className="smallIcon" src="comet.svg"></img>
-                    <h6 className="dId">{item.activityID}</h6>
-                  </div>
-                </div>
-
-                <div className="pTable">
-                  <div className="pRow">
-                    <span className="pKey">Event Time:</span>
-                    <p className="pVal">
-                      {new Date(item.eventTime).toLocaleString()}
-                    </p>
-                  </div>
-
-                  <div className="pRow">
-                    <span className="pKey">Location:</span>
-                    <p className="pVal">{item.location}</p>
-                  </div>
-
-                  <div className="pRow">
-                    <span className="pKey">Instruments:</span>
-                    <div className="insHold">
-                      {item?.instruments?.map((ins, i) => (
-                        <p className="iIns" key={i}>
-                          {ins?.displayName}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+      {open && (
+        <div className="flrCardsHolder indieCardsGrid">
+          {events.map((event) => (
+            <IndieEventCard key={event.id} event={event} />
+          ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function IndieEventCard({ event }) {
+  return (
+    <div className="rFlrs indieEventCard">
+      <div className="separatedEventHead">
+        <div className="separatedEventTitle">
+          <DonkiEventIcon type={event.type} />
+          <div>
+            <h6 className="separatedEventName">
+              {event.type} {event.eventNo}
+            </h6>
+            <span className="pVal">{event.title}</span>
+          </div>
+        </div>
+        <div className="separatedMetric">
+          <span>{event.metricLabel}</span>
+          <strong>{event.metric}</strong>
+        </div>
+      </div>
+
+      <div className="separatedWhen">
+        <Clock className="cmeFactIcon" />
+        <span>{event.date}</span>
+        <strong>{event.time}</strong>
+      </div>
+
+      <div className="separatedFacts">
+        {event.facts.map((fact) => {
+          const FactIcon = fact.icon;
+
+          return (
+            <div className="separatedFact" key={fact.label}>
+              <FactIcon className="cmeFactIcon" />
+              <span className="pKey">{fact.label}</span>
+              <span className="pVal">{fact.value}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -162,10 +375,6 @@ function IndieFlrGis({ flr, sep, gst, ips }) {
   const [showIGst, setShowIGst] = useState(false);
   const [showISep, setShowISep] = useState(false);
   const [showIIps, setShowIIps] = useState(false);
-  console.log(
-    flr.length === 0 && sep.length === 0 && gst.length === 0 && ips.length === 0
-  );
-  console.log(flr, gst, ips, sep);
 
   return flr.length === 0 &&
     sep.length === 0 &&
@@ -174,430 +383,147 @@ function IndieFlrGis({ flr, sep, gst, ips }) {
     <p className="emptyValText">No independent FLR, GST, SEP, IPS are there.</p>
   ) : (
     <div className="indieRack">
-      {!flr || flr.length === 0 ? null : (
-        <div className="flrSec">
-          {/* toggle Btn & Tag */}
-          <div className="tBtnAndDes">
-            <div className="countAndSeek">
-              <div className="iconTag">
-                <img className="smallIcon" src="sunMetrix.svg"></img>
-                <span className="secSubTextii">FLR</span>
-              </div>
-              <p className="iItemDes">
-                A solar flare is the Sun's heartbeat made visible - a sudden
-                blaze of light, born from tangled magnetic fields, racing across
-                the cosmos at the speed of thought, whispering both beauty and
-                warning to Earth.
-              </p>
-            </div>
-            <div className="countAndSeek">
-              <span className="favCount">{flr.length}</span>
-              <button
-                onClick={() => setShowIflr((p) => !p)}
-                className="toggleBtn"
-              >
-                {showIFlr ? "Hide" : "Seek"}
-              </button>
-            </div>
-          </div>
+      <IndieSection
+        type="FLR"
+        title="Solar Flares"
+        description="Standalone bursts of solar radiation with class, peak, source, and active region."
+        events={(flr || []).map((f) => ({
+          id: f.flrID,
+          type: "FLR",
+          eventNo: getEventNumber(f.flrID, "FLR"),
+          title: "Solar flare",
+          metricLabel: "Class",
+          metric: f.classType || "N/A",
+          date: getDonkiEventDate(f.peakTime),
+          time: getDonkiEventTime(f.peakTime),
+          facts: [
+            { icon: Clock, label: "Begin", value: formatShortDateTime(f.beginTime) },
+            { icon: MapPin, label: "Source", value: f.sourceLocation || "N/A" },
+            { icon: Crosshair, label: "Region", value: f.activeRegionNum || "N/A" },
+          ],
+        }))}
+        open={showIFlr}
+        onToggle={() => setShowIflr((p) => !p)}
+      />
 
-          {showIFlr && (
-            <div className="flrCardsHolder">
-              {flr.map((f) => (
-                <div key={f.flrID} className="rFlrs">
-                  <div className="flrIdRange">
-                    <div className="evtNameId">
-                      <div className="iconTag">
-                        <img className="smallIcon" src="sunMetrix.svg"></img>
-                        <span className="secSubTextii">FLR</span>
-                      </div>
-                      <h6 className="dId">{f.flrID}</h6>
-                    </div>
+      <IndieSection
+        type="GST"
+        title="Geomagnetic Storms"
+        description="Standalone disturbances in Earth's magnetic field, summarized by KP index and source."
+        events={(gst || []).map((g) => {
+          const maxKp =
+            g.allKpIndex?.length > 0
+              ? Math.max(...g.allKpIndex.map((k) => k.kpIndex))
+              : "N/A";
 
-                    <span className="range">{f.classType}</span>
-                  </div>
-                  <div className="pTable">
-                    <div className="pRow">
-                      <span className="pKey">Peak Time:</span>
-                      <p className="pVal">
-                        {new Date(f.peakTime).toLocaleString()}
-                      </p>
-                    </div>
+          return {
+            id: g.gstID,
+            type: "GST",
+            eventNo: getEventNumber(g.gstID, "GST"),
+            title: "Magnetic field disturbance",
+            metricLabel: "KP",
+            metric: maxKp,
+            date: getDonkiEventDate(g.startTime),
+            time: getDonkiEventTime(g.startTime),
+            facts: [
+              {
+                icon: Magnet,
+                label: "Storm",
+                value:
+                  maxKp === "N/A" ? "N/A" : Number(maxKp) >= 6 ? "Strong" : "Moderate",
+              },
+              {
+                icon: Telescope,
+                label: "Source",
+                value: g.allKpIndex?.[0]?.source || "N/A",
+              },
+            ],
+          };
+        })}
+        open={showIGst}
+        onToggle={() => setShowIGst((p) => !p)}
+      />
 
-                    <div className="pRow">
-                      <span className="pKey">Begin:</span>
-                      <p className="pVal">
-                        {new Date(f.beginTime).toLocaleString()}
-                      </p>
-                    </div>
+      <IndieSection
+        type="SEP"
+        title="Solar Energetic Particles"
+        description="Standalone particle events with flux, peak, location, and observing instruments."
+        events={(sep || []).map((s) => ({
+          id: s.sepID,
+          type: "SEP",
+          eventNo: getEventNumber(s.sepID, "SEP"),
+          title: "High energy particles",
+          metricLabel: "Flux",
+          metric: s.maxFlux || "N/A",
+          date: getDonkiEventDate(s.eventTime),
+          time: getDonkiEventTime(s.eventTime),
+          facts: [
+            { icon: Clock, label: "Peak", value: formatShortDateTime(s.maxFluxTime) },
+            { icon: MapPin, label: "Location", value: s.location || "N/A" },
+            { icon: Telescope, label: "Seen by", value: getInstrumentNames(s.instruments) },
+          ],
+        }))}
+        open={showISep}
+        onToggle={() => setShowISep((p) => !p)}
+      />
 
-                    <div className="pRow">
-                      <span className="pKey">End:</span>
-                      <time className="pVal">
-                        {new Date(f.endTime).toLocaleString()}
-                      </time>
-                    </div>
-
-                    <div className="pRow">
-                      <span className="pKey">Source Location:</span>
-                      <p className="pVal">{f.sourceLocation || "N/A"}</p>
-                    </div>
-                    <div className="pRow">
-                      <span className="pKey">Active Region:</span>
-                      <p className="pVal">{f.activeRegionNum || "N/A"}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* gst */}
-      {!gst || gst.length === 0 ? null : (
-        <div className="flrSec">
-          {/* toggle Btn & Tag */}
-          <div className="tBtnAndDes">
-            <div className="countAndSeek">
-              <div className="iconTag">
-                <img className="smallIcon" src="sunMetrix.svg"></img>
-                <span className="secSubTextii">GST</span>
-              </div>
-              <p className="iItemDes">
-                A temporary disturbance in Earth's magnetic field caused by
-                bursts of solar wind or coronal mass ejections (CMEs). Can
-                affect satellites, power grids, and communications.
-              </p>
-            </div>
-            <div className="countAndSeek">
-              <span className="favCount">{gst.length}</span>
-              <button
-                onClick={() => setShowIGst((p) => !p)}
-                className="toggleBtn"
-              >
-                {showIGst ? "Hide" : "Seek"}
-              </button>
-            </div>
-          </div>
-
-          {showIGst && (
-            <div className="flrCardsHolder">
-              {gst.map((g) => (
-                <div key={g.gstID} className="rFlrs">
-                  <div className="flrIdRange">
-                    <div className="evtNameId">
-                      <div className="iconTag">
-                        <img className="smallIcon" src="sunMetrix.svg"></img>
-                        <span className="secSubTextii">GST</span>
-                      </div>
-                      <h6 className="dId">{g.gstID}</h6>
-                    </div>
-                    <span className="range">{g.maxKp}</span>
-                  </div>
-                  <div className="pTable">
-                    <div className="pRow">
-                      <span className="pKey">Start Time:</span>
-                      <p className="pVal">
-                        {new Date(g.startTime).toLocaleString()}
-                      </p>
-                    </div>
-
-                    <div className="pRow">
-                      <span className="pKey">Source:</span>
-                      <p className="pVal">
-                        {new Date(g.source).toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* sep */}
-      {!sep || sep.length === 0 ? null : (
-        <div className="flrSec">
-          {/* toggle Btn & Tag */}
-          <div className="tBtnAndDes">
-            <div className="countAndSeek">
-              <div className="iconTag">
-                <img className="smallIcon" src="sunMetrix.svg"></img>
-                <span className="secSubTextii">SEP</span>
-              </div>
-              <p className="iItemDes">
-                Fast-moving charged particles released by the Sun during flares
-                or CMEs, which can be harmful to astronauts and spacecraft
-                electronics.
-              </p>
-            </div>
-            <div className="countAndSeek">
-              <span className="favCount">{sep.length}</span>
-              <button
-                onClick={() => setShowISep((p) => !p)}
-                className="toggleBtn"
-              >
-                {showISep ? "Hide" : "Seek"}
-              </button>
-            </div>
-          </div>
-
-          {showISep && (
-            <div className="flrCardsHolder">
-              {sep.map((s) => (
-                <div key={s.sepID} className="rFlrs">
-                  <div className="flrIdRange">
-                    {" "}
-                    <div className="evtNameId">
-                      <div className="iconTag">
-                        <img className="smallIcon" src="sunMetrix.svg"></img>
-                        <span className="secSubTextii">SEP</span>
-                      </div>
-                      <h6 className="dId">{s.sepID}</h6>
-                    </div>
-                    <span className="range">{s.maxFlux || "N/A"}</span>
-                  </div>
-                  <div className="pTable">
-                    <div className="pRow">
-                      <span className="pKey">Event Time:</span>
-                      <p className="pVal">
-                        {new Date(s.startTime).toLocaleString()}
-                      </p>
-                    </div>
-
-                    <div className="pRow">
-                      <span className="pKey">Max Flux:</span>
-                      <p className="pVal">{s.maxFlux || ""}</p>
-                    </div>
-
-                    <div className="pRow">
-                      <span className="pKey">Max Flux Time:</span>
-                      <p className="pVal">
-                        {s?.maxFluxTime
-                          ? new Date(s.maxFluxTime).toLocaleString()
-                          : "N/A"}
-                      </p>
-                    </div>
-
-                    <div className="pRow">
-                      <span className="pKey">Location:</span>
-                      <p className="pVal">{s.location}</p>
-                    </div>
-
-                    <div className="pRow">
-                      <span className="pKey">Instruments:</span>
-                      <div className="insHold">
-                        {s?.instruments?.map((ins, i) => (
-                          <p className="iIns" key={i}>
-                            {ins?.displayName}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* IPS */}
-      {!ips || ips.length === 0 ? null : (
-        <div className="flrSec">
-          {/* toggle Btn & Tag */}
-          <div className="tBtnAndDes">
-            <div className="countAndSeek">
-              <div className="iconTag">
-                <img className="smallIcon" src="sunMetrix.svg"></img>
-                <span className="secSubTextii">IPS</span>
-              </div>
-              <p className="iItemDes">
-                A sudden jump in solar wind speed, density, or magnetic field
-                strength, usually caused by a CME or solar flare blast wave
-                moving through space.
-              </p>
-            </div>
-            <div className="countAndSeek">
-              <span className="favCount">{ips.length}</span>
-              <button
-                onClick={() => setShowIIps((p) => !p)}
-                className="toggleBtn"
-              >
-                {showIIps ? "Hide" : "Seek"}
-              </button>
-            </div>
-          </div>
-
-          {showIIps && (
-            <div className="flrCardsHolder">
-              {ips.map((i) => (
-                <div key={i.sepID} className="rFlrs">
-                  <div className="flrIdRange">
-                    <div className="evtNameId">
-                      <div className="iconTag">
-                        <img className="smallIcon" src="sunMetrix.svg"></img>
-                        <span className="secSubTextii">IPS</span>
-                      </div>
-                      <h6 className="dId">{i.activityID}</h6>
-                    </div>
-                  </div>
-                  <div className="pTable">
-                    <div className="pRow">
-                      <span className="pKey">Event Time:</span>
-                      <p className="pVal">
-                        {new Date(i.eventTime).toLocaleString()}
-                      </p>
-                    </div>
-
-                    <div className="pRow">
-                      <span className="pKey">Location:</span>
-                      <p className="pVal">{i.location || ""}</p>
-                    </div>
-
-                    <div className="pRow">
-                      <span className="pKey">Instruments:</span>
-                      <div className="insHold">
-                        {i?.instruments?.map((ins, i) => (
-                          <p className="iIns" key={i}>
-                            {ins?.displayName}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      <IndieSection
+        type="IPS"
+        title="Interplanetary Shocks"
+        description="Standalone solar wind shock fronts with event time, location, and observing instruments."
+        events={(ips || []).map((i) => ({
+          id: i.activityID,
+          type: "IPS",
+          eventNo: getEventNumber(i.activityID, "IPS"),
+          title: "Solar wind shock",
+          metricLabel: "Event",
+          metric: "Shock",
+          date: getDonkiEventDate(i.eventTime),
+          time: getDonkiEventTime(i.eventTime),
+          facts: [
+            { icon: MapPin, label: "Location", value: i.location || "N/A" },
+            { icon: Telescope, label: "Seen by", value: getInstrumentNames(i.instruments) },
+          ],
+        }))}
+        open={showIIps}
+        onToggle={() => setShowIIps((p) => !p)}
+      />
     </div>
   );
 }
 
-function CmeList({ cme, rToCme, idx, isSelected, onSelect }) {
-  console.log("rtocmeee", rToCme);
+function CmeList({ cme, isSelected, onSelect }) {
+  const cmeDate = cme.startTime || cme.activityID?.split("-CME-")[0];
+  const formattedDay = cmeDate
+    ? new Date(cmeDate).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+      })
+    : "N/A";
+  const speed = cme.cmeAnalyses?.[0]?.speed ?? "N/A";
 
   return (
     <div
       className={`donkiCardList ${isSelected ? "selectedList" : ""}`}
       onClick={onSelect}
     >
-      {/* cme */}
-      <div className="blobList">
-        <div className="iconAndHead">
-          <div className="iconTag">
-            <img className="smallIcon" src="sunCalm.svg"></img>
-            <span className="secSubTextii">CME</span>
-          </div>
-          <div className="listHead" onClick={onSelect}>
-            <h6 className={`listId ${isSelected ? "selectedList" : ""}`}>
-              {cme.activityID}
-            </h6>
-
-            <p className={`listSpeed ${isSelected ? "selectedList" : ""}`}>
-              <span
-                className="midSpan"
-                style={{
-                  color:
-                    cme.cmeAnalyses[0].speed < 400
-                      ? "#198378"
-                      : cme.cmeAnalyses[0].speed <= 800
-                      ? "#966307"
-                      : "#891333",
-                }}
-              >
-                {cme.cmeAnalyses[0].speed}
-              </span>{" "}
-              Km/s
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* flr */}
-      {rToCme?.relatedFlr?.map((flr) => (
-        <div key={flr.flrID} className="blobList flrBlob">
-          <div className="iconAndHead">
-            <div className="iconTag">
-              <img className="smallIcon" src="sunMetrix.svg"></img>
-              <span className="secSubTextii">FLR</span>
-            </div>
-            <div className="listHead">
-              <h6 className="listId">{flr.classType}</h6>
-              <p className="listTimes">
-                Peak: {new Date(flr.peakTime).toLocaleString()}
-              </p>
-            </div>
-          </div>
-        </div>
-      ))}
-
-      {/* gst */}
-      {rToCme?.relatedGst?.map((gst) => (
-        <div key={gst.gstID} className="blobList flrBlob">
-          <div className="iconAndHead">
-            <div className="iconTag">
-              <img className="smallIcon" src="sunMetrix.svg"></img>
-              <span className="secSubTextii">GST</span>
-            </div>
-            <div className="listHead">
-              {gst.allKpIndex.map((g, i) => (
-                <h6 className="listId" kay={i}>
-                  {g.kpIndex}
-                </h6>
-              ))}
-              <p className="listTimes">
-                Start Time: {new Date(gst.startTime).toLocaleString()}
-              </p>
-            </div>
-          </div>
-        </div>
-      ))}
-
-      {/* sep */}
-      {rToCme?.relatedSep?.map((sep) => (
-        <div key={sep.sepID} className="blobList flrBlob">
-          <div className="iconAndHead">
-            <div className="iconTag">
-              <img className="smallIcon" src="sunMetrix.svg"></img>
-              <span className="secSubTextii">SEP</span>
-            </div>
-            <div className="listHead">
-              <p className="listTimes">
-                Event Time: {new Date(sep.eventTime).toLocaleString()}
-              </p>
-            </div>
-          </div>
-        </div>
-      ))}
-
-      {/* ips */}
-      {rToCme?.relatedIps?.map((ips) => (
-        <div key={ips.activityID} className="blobList flrBlob">
-          <div className="iconAndHead">
-            <div className="iconTag">
-              <img className="smallIcon" src="sunMetrix.svg"></img>
-              <span className="secSubTextii">IPS</span>
-            </div>
-            <div className="listHead">
-              <p className="listTimes">
-                Event Time: {new Date(ips.eventTime).toLocaleString()}
-              </p>
-              <p className="listTimes">Location: {ips?.location}</p>
-            </div>
-          </div>
-        </div>
-      ))}
+      <DonkiEventIcon type="CME" />
+      <span className="cmeMiniDay">{formattedDay}</span>
+      <span className="cmeMiniSpeed">{speed} Km/s</span>
     </div>
   );
 }
 
 function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
   // console.log("rolllllls", cmes);
+  const [showNotes, setShowNotes] = useState(false);
+  const [cmePage, setCmePage] = useState(0);
+  const cmesPerPage = 5;
+  const cmePageCount = Math.max(1, Math.ceil(cmes.length / cmesPerPage));
+  const pagedCmes = cmes.slice(
+    cmePage * cmesPerPage,
+    (cmePage + 1) * cmesPerPage
+  );
 
   const FLR = cmeRelated?.relatedFlr?.map((f) => ({
     id: f.flrID,
@@ -629,21 +555,18 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
     instruments: i.instruments,
   }));
 
-  const formatTime = (isoString) => {
-    if (!isoString) return "No data";
-    const dateObj = new Date(isoString);
-    const day = String(dateObj.getDate()).padStart(2, "0");
-    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const year = String(dateObj.getFullYear());
-    const hours = String(dateObj.getHours()).padStart(2, "0");
-    const minutes = String(dateObj.getMinutes()).padStart(2, "0");
-    const seconds = String(dateObj.getSeconds()).padStart(2, "0");
-    return {
-      eventDate: `${day}/${month}/${year}`,
-      eventTime: `${hours}:${minutes}:${seconds}`,
-    };
-  };
-  const { eventDate, eventTime } = formatTime(cme.startTime);
+  const readableStart = formatShortDateTime(cme.startTime);
+  const cmeNumber = cme.activityID?.split("-CME-")[1] || "001";
+  const cmeSpeed = cme.cmeAnalyses[0].speed;
+  const cmeSpeedColor =
+    cmeSpeed < 400
+      ? "var(--color-accent)"
+      : cmeSpeed <= 800
+      ? "#b7892d"
+      : "#d94b4b";
+  const sourceLocation = cme.sourceLocation || "Not provided";
+  const activeRegion =
+    cme.activeRegionNum !== null ? `AR ${cme.activeRegionNum}` : "No active region";
 
   const typeMap = {
     C: "Common",
@@ -678,50 +601,175 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
     cme.startTime,
     cme.cmeAnalyses[0]?.speed
   );
+  const relatedCards = [
+    ...(FLR || []).map((f) => ({
+      type: "FLR",
+      id: f.id,
+      eventNo: getEventNumber(f.id, "FLR"),
+      title: "Linked solar flare",
+      metricLabel: "Class",
+      metric: f.classType || "N/A",
+      date: getDonkiEventDate(f.peak),
+      time: getDonkiEventTime(f.peak),
+      facts: [
+        {
+          icon: Clock,
+          label: "Window",
+          value: `${formatShortDateTime(f.start)} - ${formatShortDateTime(
+            f.end
+          )}`,
+        },
+        { icon: MapPin, label: "Source", value: f.location || "N/A" },
+        { icon: Crosshair, label: "Region", value: f.region || "N/A" },
+      ],
+    })),
+    ...(GST || []).map((g) => ({
+      type: "GST",
+      id: g.id,
+      eventNo: getEventNumber(g.id, "GST"),
+      title: "Linked geomagnetic storm",
+      metricLabel: "KP",
+      metric: g.maxKp || "N/A",
+      date: getDonkiEventDate(g.startTime),
+      time: getDonkiEventTime(g.startTime),
+      facts: [
+        {
+          icon: Magnet,
+          label: "Storm",
+          value:
+            g.maxKp === "N/A" ? "N/A" : Number(g.maxKp) >= 6 ? "Strong" : "Moderate",
+        },
+        { icon: Telescope, label: "Source", value: g.source || "N/A" },
+      ],
+    })),
+    ...(SEP || []).map((s) => ({
+      type: "SEP",
+      id: s.id,
+      eventNo: getEventNumber(s.id, "SEP"),
+      title: "Linked particle event",
+      metricLabel: "Flux",
+      metric: s.maxFlux || "N/A",
+      date: getDonkiEventDate(s.start),
+      time: getDonkiEventTime(s.start),
+      facts: [
+        { icon: Clock, label: "Peak", value: formatShortDateTime(s.maxFluxTime) },
+        { icon: MapPin, label: "Location", value: s.location || "N/A" },
+        {
+          icon: Telescope,
+          label: "Seen by",
+          value: getInstrumentNames(s.instruments),
+        },
+      ],
+    })),
+    ...(IPS || []).map((i) => ({
+      type: "IPS",
+      id: i.id,
+      eventNo: getEventNumber(i.id, "IPS"),
+      title: "Linked solar wind shock",
+      metricLabel: "Event",
+      metric: "Shock",
+      date: getDonkiEventDate(i.eventTime),
+      time: getDonkiEventTime(i.eventTime),
+      facts: [
+        { icon: MapPin, label: "Location", value: i.location || "N/A" },
+        {
+          icon: Telescope,
+          label: "Seen by",
+          value: getInstrumentNames(i.instruments),
+        },
+      ],
+    })),
+  ];
 
   return (
     <div className="dashContWrapper">
       <div className="dashContainer">
         <div className="cmeAndRelatedHolder">
+          <div className="sunHolder">
+            <SunMap
+              cmes={cmes}
+              setSelectedCme={setSelectedCme}
+              selectedCme={cme}
+            />
+
+            <div className="cmeInlineDeck">
+              <div className="cardsDeck">
+                {pagedCmes.map((item) => (
+                  <CmeList
+                    key={item.activityID}
+                    cme={item}
+                    isSelected={cme?.activityID === item.activityID}
+                    onSelect={() => setSelectedCme(item)}
+                  />
+                ))}
+              </div>
+
+              {cmes.length > cmesPerPage && (
+                <div className="cmePager">
+                  <button
+                    className="cmePagerBtn"
+                    disabled={cmePage === 0}
+                    onClick={() =>
+                      setCmePage((page) => Math.max(0, page - 1))
+                    }
+                  >
+                    Prev
+                  </button>
+                  <span className="cmePagerText">
+                    {cmePage + 1} / {cmePageCount}
+                  </span>
+                  <button
+                    className="cmePagerBtn"
+                    disabled={cmePage >= cmePageCount - 1}
+                    onClick={() =>
+                      setCmePage((page) =>
+                        Math.min(cmePageCount - 1, page + 1)
+                      )
+                    }
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="eachCmeCard" key={cme.activityID}>
             {/* time and date */}
             <div className="headings">
               <div className="evtNameId">
                 <div className="iconTag">
-                  <img className="smallIcon" src="sunCalm.svg"></img>
+                  <DonkiEventIcon type="CME" />
                   <span className="secSubTextii">CME</span>
                 </div>
 
-                <h6 className="dId">{cme.activityID}</h6>
+                <div className="cmeHeaderText">
+                  <h6 className="dId">Coronal Mass Ejection</h6>
+                  <span className="smallSpan">
+                    {readableStart} · Event {cmeNumber}
+                  </span>
+                </div>
               </div>
               <p className="listSpeed listSpeedSmall">
-                <span
-                  className="tagSpeed"
-                  style={{
-                    color:
-                      cme.cmeAnalyses[0].speed < 400
-                        ? "#198378"
-                        : cme.cmeAnalyses[0].speed <= 800
-                        ? "#966307"
-                        : "#891333",
-                  }}
-                >
-                  {cme.cmeAnalyses[0].speed}
+                <span className="tagSpeed" style={{ color: cmeSpeedColor }}>
+                  {cmeSpeed}
                 </span>{" "}
                 Km/s
               </p>
             </div>
             {/* earth travel time */}
             <div className="etaEarth">
-              <h6 className="boxText">Travel time to earth</h6>
+              <div className="etaHead">
+                <Radar className="cmeFactIcon" />
+                <h6 className="boxText">Travel time to Earth</h6>
+              </div>
 
               <div className="etaComplete">
                 <p className="smallSpan">
-                  Reaches Earth: <span>{arrivalTime}</span>
+                  Arrival estimate <span>{arrivalTime}</span>
                 </p>
                 <p className="smallSpan">
-                  Completed:{" "}
-                  <span className="midSpan"> {percentageComplete}%</span>
+                  Progress <span className="midSpan"> {percentageComplete}%</span>
                 </p>
               </div>
               <div className="progressBar">
@@ -732,77 +780,71 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
               </div>
             </div>
 
-            <div className="cmeInfoBoxes">
-              <div className="startTime">
-                <span className="boxText">Start Time</span>
-                <span>{eventDate}</span>
-                <span>{eventTime}</span>
+            <div className="cmeDetailGroups">
+              <div className="cmeInfoBoxes">
+                <CmeFact icon={Clock} label="Started" value={readableStart} />
+                <CmeFact
+                  icon={MapPin}
+                  label="Source"
+                  value={sourceLocation}
+                  subValue={activeRegion}
+                />
+                <CmeFact
+                  icon={Gauge}
+                  label="Speed"
+                  value={`${cme.cmeAnalyses[0].speed} Km/s`}
+                />
+                <CmeFact
+                  icon={Crosshair}
+                  label="Spread"
+                  value={`${cme.cmeAnalyses[0].halfAngle}°`}
+                  subValue={typeMap[cme.cmeAnalyses[0].type]}
+                />
               </div>
 
-              <div className="CmeLocation">
-                <span className="boxText">Location</span>
-                <span>
-                  {cme.sourceLocation !== ""
-                    ? cme.sourceLocation
-                    : "Not Provided"}
-                </span>
-                <span>
-                  Active Region:{" "}
-                  {cme.activeRegionNum !== null
-                    ? cme.activeRegionNum
-                    : "Not Provided"}
-                </span>
-              </div>
-
-              <div className="CmeSpeed">
-                <span className="boxText">Speed</span>
-                <span className="bigSpan">{cme.cmeAnalyses[0].speed}</span>
-                <span> Km/s</span>
-              </div>
-
-              <div className="CmeHalfAngle">
-                <span className="boxText">Half Angle</span>
-                <span className="bigSpan">{cme.cmeAnalyses[0].halfAngle}°</span>
-                <span>{typeMap[cme.cmeAnalyses[0].type]}</span>
-              </div>
-            </div>
-
-            <div className="analysisBox">
-              <h4 className="boxText">Analysis Details</h4>
-              <div className="adBox">
-                <span className="smallSpan">Latitude:</span>
-                <span className="adVal">
-                  {" "}
-                  {cme.cmeAnalyses[0].latitude !== null &&
-                  cme.cmeAnalyses[0].longitude !== null
-                    ? cme.cmeAnalyses[0].latitude
-                    : "N/A"}
-                </span>
-              </div>
-              <div className="adBox">
-                <span className="smallSpan">Longitude:</span>
-                <span className="adVal">
-                  {cme.cmeAnalyses[0].longitude !== null &&
-                  cme.cmeAnalyses[0].latitude !== null
-                    ? cme.cmeAnalyses[0].longitude
-                    : "N/A"}
-                </span>
-              </div>
-              <div className="adBox">
-                <span className="smallSpan">Most Accurate:</span>
-                <span className="adVal">
-                  {cme.cmeAnalyses[0].isMostAccurate === true ? "Yes" : "No"}
-                </span>
-              </div>
-
-              <div className="adBox">
-                <span className="smallSpan">Accuracy Level:</span>
-                <span className="adVal">{cme.cmeAnalyses[0].levelOfData}</span>
+              <div className="analysisBox">
+                <div className="analysisHead">
+                  <Crosshair className="cmeFactIcon" />
+                  <h4 className="boxText">Analysis</h4>
+                </div>
+                <div className="analysisFacts">
+                  <span>
+                    <small>Lat</small>
+                    <strong>
+                      {cme.cmeAnalyses[0].latitude !== null
+                        ? `${cme.cmeAnalyses[0].latitude}°`
+                        : "N/A"}
+                    </strong>
+                  </span>
+                  <span>
+                    <small>Lon</small>
+                    <strong>
+                      {cme.cmeAnalyses[0].longitude !== null
+                        ? `${cme.cmeAnalyses[0].longitude}°`
+                        : "N/A"}
+                    </strong>
+                  </span>
+                  <span>
+                    <small>Best fit</small>
+                    <strong>
+                      {cme.cmeAnalyses[0].isMostAccurate === true
+                        ? "Yes"
+                        : "No"}
+                    </strong>
+                  </span>
+                  <span>
+                    <small>Level</small>
+                    <strong>{cme.cmeAnalyses[0].levelOfData}</strong>
+                  </span>
+                </div>
               </div>
             </div>
 
             <div className="observingInstruments">
-              <h6 className="instHead">Observing Instruments</h6>
+              <div className="instTitle">
+                <Telescope className="cmeFactIcon" />
+                <h6 className="instHead">Observing Instruments</h6>
+              </div>
               <div className="instHolder">
                 {cme.instruments.map((ins, i) => (
                   <span className="eachInst" key={i}>
@@ -811,220 +853,62 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
                 ))}
               </div>
             </div>
-          </div>
-
-          <div className="sunHolder">
-            <SunMap
-              cmes={cmes}
-              cmeRelated={cmeRelated}
-              setSelectedCme={setSelectedCme}
-              selectedCme={cme}
-              percentageComplete={percentageComplete}
-            />
-          </div>
-
-          <div className="relatedAndNotes">
-            <div className="relatedsInCme">
-              {/* related to Cme */}
-              {/* ** */}
-              {/* flr */}
-              {cmeRelated &&
-                FLR &&
-                FLR.map((f) => (
-                  <div key={f.id} className="rFlr">
-                    <div className="flrIdRange">
-                      <div className="evtNameId">
-                        <div className="iconTag">
-                          <img className="smallIcon" src="sunMetrix.svg"></img>
-                          <span className="secSubTextii">FLR</span>
-                        </div>
-                        <h6 className="dId">{f.id}</h6>
-                      </div>
-                      <span className="range">{f.classType}</span>
-                    </div>
-                    <div className="pTable">
-                      <div className="pRow">
-                        <span className="pKey">Peak Time:</span>
-                        <p className="pVal">
-                          {new Date(f.peak).toLocaleString()}
-                        </p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">Begin:</span>
-                        <p className="pVal">
-                          {new Date(f.start).toLocaleString()}
-                        </p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">End:</span>
-                        <p className="pVal">
-                          {new Date(f.end).toLocaleString()}
-                        </p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">Source Location:</span>
-                        <p className="pVal">{f.location}</p>
-                      </div>
-                      <div className="pRow">
-                        <span className="pKey">Active Region:</span>
-                        <p className="pVal">{f.region}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-              {/* gst */}
-              {cmeRelated &&
-                GST &&
-                GST.map((g) => (
-                  <div key={g.id} className="rFlr">
-                    <div className="flrIdRange">
-                      <div className="evtNameId">
-                        <div className="iconTag">
-                          <img className="smallIcon" src="sunMetrix.svg"></img>
-                          <span className="secSubTextii">GST</span>
-                        </div>
-                        <h6 className="dId">{g.id}</h6>
-                      </div>
-                      <span className="range">{g.maxKp}</span>
-                    </div>
-                    <div className="pTable">
-                      <div className="pRow">
-                        <span className="pKey">Start Time:</span>
-                        <p className="pVal">
-                          {new Date(g.startTime).toLocaleString()}
-                        </p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">Source:</span>
-                        <p className="pVal">
-                          {new Date(g.source).toLocaleString()}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-              {/* sep */}
-              {cmeRelated &&
-                SEP &&
-                SEP.map((s) => (
-                  <div key={s.id} className="rFlr">
-                    <div className="flrIdRange">
-                      <div className="evtNameId">
-                        <div className="iconTag">
-                          <img className="smallIcon" src="sunMetrix.svg"></img>
-                          <span className="secSubTextii">SEP</span>
-                        </div>
-                        <h6 className="dId">{s.id}</h6>
-                      </div>
-                      <span className="range">{s.maxFlux || "N/A"}</span>
-                    </div>
-                    <div className="pTable">
-                      <div className="pRow">
-                        <span className="pKey">Event Time:</span>
-                        <p className="pVal">
-                          {new Date(s.startTime).toLocaleString()}
-                        </p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">Max Flux:</span>
-                        <p className="pVal">{s.maxFlux || ""}</p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">Max Flux Time:</span>
-                        <p className="pVal">
-                          {s?.maxFluxTime
-                            ? new Date(s.maxFluxTime).toLocaleString()
-                            : "N/A"}
-                        </p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">Location:</span>
-                        <p className="pVal">{s.location}</p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">Instruments:</span>
-                        <div className="insHold">
-                          {s?.instruments?.map((ins, i) => (
-                            <p className="iIns" key={i}>
-                              {ins?.displayName}
-                            </p>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-              {/* ips */}
-              {cmeRelated &&
-                IPS &&
-                IPS.map((i) => (
-                  <div key={i.id} className="rFlr">
-                    <div className="flrIdRange">
-                      <div className="evtNameId">
-                        <div className="iconTag">
-                          <img className="smallIcon" src="sunMetrix.svg"></img>
-                          <span className="secSubTextii">IPS</span>
-                        </div>
-                        <h6 className="dId">{i.id}</h6>
-                      </div>
-                    </div>
-                    <div className="pTable">
-                      <div className="pRow">
-                        <span className="pKey">Event Time:</span>
-                        <p className="pVal">
-                          {new Date(i.eventTime).toLocaleString()}
-                        </p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">Location:</span>
-                        <p className="pVal">{i.location || ""}</p>
-                      </div>
-
-                      <div className="pRow">
-                        <span className="pKey">Instruments:</span>
-                        <div className="insHold">
-                          {i?.instruments?.map((ins, i) => (
-                            <p className="iIns" key={i}>
-                              {ins?.displayName}
-                            </p>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-            </div>
 
             <div className="eventNote">
-              <h6 className="noteHead">Event Notes</h6>
+              <button
+                className="noteToggleBtn"
+                onClick={() => setShowNotes((prev) => !prev)}
+                type="button"
+              >
+                <span>Event Notes & Analytics</span>
+                {showNotes ? (
+                  <ChevronUp className="noteToggleIcon" />
+                ) : (
+                  <ChevronDown className="noteToggleIcon" />
+                )}
+              </button>
 
-              <div className="readAna">
-                <div className="readN">
-                  <span>{cme.note}</span>
+              {showNotes && (
+                <div className="readAna">
+                  <div className="readN">
+                    <h6 className="noteHead">Event Notes</h6>
+                    <span>{cme.note}</span>
+                  </div>
+                  <div className="readN">
+                    <h6 className="noteHead">Analytics</h6>
+                    <span>{cme.cmeAnalyses[0]?.note}</span>
+                  </div>
                 </div>
-                <div className="readN">
-                  <h6 className="noteHead">Analytics</h6>
-                  <span>{cme.cmeAnalyses[0]?.note}</span>
-                </div>
-              </div>
+              )}
             </div>
           </div>
+
         </div>
+
+        {relatedCards.length > 0 ? (
+          <div className="relatedAndNotes">
+            <div className="relatedSectionHead">
+              <Activity className="cmeFactIcon" />
+              <h6 className="boxText">Linked Events</h6>
+            </div>
+            <div className="relatedsInCme">
+              {relatedCards.map((event) => (
+                <RelatedEventCard
+                  key={`${event.type}-${event.id}`}
+                  event={event}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="noLinkedEvents">
+            <Activity className="cmeFactIcon" />
+            <span>No linked events for this CME.</span>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-export { DonkiCard, CmeList, IndieFlrGis, EachEvent };
+export { DonkiCard, CmeList, IndieFlrGis, EachEvent, DonkiEventIcon };

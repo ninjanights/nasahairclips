@@ -1,6 +1,6 @@
 import React from "react";
-import { Film } from "lucide-react";
 import { getMediaThumbnail } from "../utils/mediaThumb";
+import { VideoFallbackThumb } from "./VideoFallbackThumb";
 
 function RecentlyViewed({ data, setDateParam }) {
   console.log("dataa", data);
@@ -17,9 +17,7 @@ function RecentlyViewed({ data, setDateParam }) {
         >
           <div className="imgWrapper">
             {pic.media_type === "video" && !getMediaThumbnail(pic) ? (
-              <div className="missingVideoThumb">
-                <Film className="missingVideoIcon" />
-              </div>
+              <VideoFallbackThumb />
             ) : pic.media_type === "other" || !getMediaThumbnail(pic) ? (
               <span className="unknownMedia">Unknown Media Type</span>
             ) : (

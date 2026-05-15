@@ -3,13 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { addFavHelper, getFavHelper, removeFavHelper } from "../api/auth";
 import {
   FileQuestion,
-  Film,
   Heart,
   ImageIcon,
   RefreshCw,
   Video,
 } from "lucide-react";
 import { getMediaThumbnail } from "../utils/mediaThumb";
+import { VideoFallbackThumb } from "../components/VideoFallbackThumb";
 
 function FavouritesPage({ usernameLocal, setDateParam, setFavCount }) {
   const [favouritesArr, setFavouritesArr] = useState([]);
@@ -108,9 +108,7 @@ function FavouritesPage({ usernameLocal, setDateParam, setFavCount }) {
                 }}
               >
                 {fav.media_type === "video" && !getMediaThumbnail(fav) ? (
-                  <div className="missingVideoThumb">
-                    <Film className="missingVideoIcon" />
-                  </div>
+                  <VideoFallbackThumb />
                 ) : fav.media_type !== "other" && getMediaThumbnail(fav) ? (
                   <img
                     src={getMediaThumbnail(fav)}

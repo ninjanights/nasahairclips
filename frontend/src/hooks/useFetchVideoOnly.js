@@ -3,6 +3,7 @@ import axios from "axios";
 
 const First_Apod_Date = new Date("1995-06-16");
 const today = new Date();
+const videoGalleryCache = new Map();
 const windowSizeByDirection = {
   backward: 45,
   forward: 45,
@@ -23,10 +24,12 @@ function movePastRange(direction, startDate, endDate) {
 }
 
 function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
-  const [videos, setVideos] = useState([]);
+  const cacheKey = `${apiKey}:${count}:${pickAt}`;
+  const cached = videoGalleryCache.get(cacheKey);
+  const [videos, setVideos] = useState(cached?.items || []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const currentDateRef = useRef(null);
+  const currentDateRef = useRef(cached?.currentDate || null);
 
   const fetchBatch = useCallback(async () => {
     if (!enabled) return;
@@ -117,15 +120,30 @@ function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
     }
 
     currentDateRef.current = currentDate;
+    setVideos((prev) => {
+      videoGalleryCache.set(cacheKey, {
+        currentDate,
+        items: prev,
+      });
+      return prev;
+    });
     setLoading(false);
-  }, [apiKey, count, enabled, pickAt]);
+  }, [apiKey, count, enabled, pickAt, cacheKey]);
 
   useEffect(() => {
     if (!enabled) return;
+
+    const cachedBatch = videoGalleryCache.get(cacheKey);
+    if (cachedBatch) {
+      currentDateRef.current = cachedBatch.currentDate;
+      setVideos(cachedBatch.items);
+      return;
+    }
+
     currentDateRef.current = null;
     setVideos([]);
     fetchBatch();
-  }, [enabled, fetchBatch]);
+  }, [cacheKey, enabled, fetchBatch]);
 
   return { videos, loading, error, fetchMore: fetchBatch };
 }

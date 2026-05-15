@@ -21,10 +21,23 @@ function getYoutubeVideoId(url) {
   return null;
 }
 
+function isUsableThumbnail(url) {
+  if (!url) return false;
+
+  try {
+    const parsedUrl = new URL(url);
+    const path = parsedUrl.pathname.toLowerCase();
+
+    return /\.(avif|gif|jpe?g|png|webp)$/.test(path);
+  } catch {
+    return false;
+  }
+}
+
 function getMediaThumbnail(item) {
   if (!item) return "";
-  if (item.thumbnail_url) return item.thumbnail_url;
   if (item.media_type !== "video") return item.url || "";
+  if (isUsableThumbnail(item.thumbnail_url)) return item.thumbnail_url;
 
   const youtubeId = getYoutubeVideoId(item.url);
   return youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : "";

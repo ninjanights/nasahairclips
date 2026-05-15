@@ -58,20 +58,6 @@ function Apod({
 
   return (
     <div className="apodPage">
-      <div className="pageHeading">
-        <img src={"/lineNasa.svg"}></img>
-        <div className="headingText">
-          <h2>Astronomy Picture of the Day</h2>
-          <p>
-            {apodData?.date &&
-              new Date(apodData.date).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-          </p>
-        </div>
-      </div>
       {apodLoading && !apodData && (
         <div className="apodContainer apodSectionLoading apodLoadingShell">
           <div className="apodCard apodLoadingPlaceholder"></div>
