@@ -1,6 +1,5 @@
 import {
   BrowserRouter as Router,
-  NavLink,
   Routes,
   Route,
   Navigate,
@@ -10,16 +9,13 @@ import "./App.css";
 import { useApod } from "./hooks/useApod";
 import { useEffect, useState } from "react";
 import { NavBar } from "./components/NavBar";
+import AppFooter from "./components/AppFooter.jsx";
 import Apod from "./pages/Apod.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
-import FavouritesPage from "./pages/FavouritesPage.jsx";
 import NewsDashboard from "./pages/NewsDashboard.jsx";
-import Letters from "./pages/Letters.jsx";
 import Home from "./pages/Home.jsx";
 
 function App() {
-  const [usernameLocal, setUserNameLocal] = useState(null);
-  const [favCount, setFavCount] = useState(null);
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("theme") || "dark";
   });
@@ -37,13 +33,6 @@ function App() {
   const handleDateSubmit = (anyDate) => {
     setDateParam(anyDate);
   };
-
-  useEffect(() => {
-    const storedUserName = localStorage.getItem("username");
-    if (storedUserName) {
-      setUserNameLocal(storedUserName);
-    }
-  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -74,9 +63,6 @@ function App() {
   return (
     <Router>
       <NavBar
-        usernameLocal={usernameLocal}
-        setUserNameLocal={setUserNameLocal}
-        favCount={favCount}
         theme={theme}
         setTheme={setTheme}
       />
@@ -89,7 +75,6 @@ function App() {
           element={
             <Home
               apodPictureData={apodPictureData}
-              usernameLocal={usernameLocal}
             />
           }
         ></Route>
@@ -109,28 +94,11 @@ function App() {
           }
         />
 
-        <Route
-          path="/letters"
-          element={<Letters usernameLocal={usernameLocal} />}
-        />
-
         <Route path="/newsdashboard" element={<NewsDashboard />} />
 
-        <Route
-          path="/auth/:type"
-          element={<AuthPage setUserNameLocal={setUserNameLocal} />}
-        />
-        <Route
-          path="/favourites"
-          element={
-            <FavouritesPage
-              usernameLocal={usernameLocal}
-              setFavCount={setFavCount}
-              setDateParam={setDateParam}
-            />
-          }
-        />
+        <Route path="/continue" element={<AuthPage />} />
       </Routes>
+      <AppFooter />
     </Router>
   );
 }

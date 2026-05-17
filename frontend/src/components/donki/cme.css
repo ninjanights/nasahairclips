@@ -816,7 +816,7 @@ p {
   padding-left: 6px;
   width: fit-content;
 }
-.eventTitleCount .favCount {
+.eventTitleCount .eventCount {
   align-items: center;
   border-radius: 50%;
   display: inline-flex;
@@ -1096,23 +1096,6 @@ p {
 .emptyValText {
   padding: 8px;
 }
-.subbedAndInfo {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px;
-}
-.subToggleCard {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 12px;
-}
-.subBtn,
 .otpbtns {
   background-color: var(--color-text-soft);
   color: var(--color-surface-2);
@@ -1123,64 +1106,6 @@ p {
   font-weight: bold;
   font-size: 10px;
   cursor: pointer;
-}
-.messageAndBtn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  background-color: var(--color-surface-2);
-  padding: 36px;
-  border-radius: 8px;
-}
-.subBtn:hover {
-  color: var(--color-danger-muted);
-}
-.emailStat {
-  display: flex;
-  gap: 8px;
-  flex-direction: column;
-  align-items: center;
-}
-
-.subInfo {
-  font-size: 0.8rem;
-  line-height: 1.3;
-  color: var(--color-text-muted);
-  margin: 10px 0 15px;
-  max-width: 600px;
-  text-align: left;
-}
-.sub:hover {
-  color: var(--color-success);
-}
-
-.spinner {
-  border: 3px solid var(--color-spinner-base);
-  border-top: 3px solid var(--color-accent);
-  border-radius: 50%;
-  width: 18px;
-  height: 18px;
-  animation: spin 1s linear infinite;
-  display: inline-block;
-  margin-left: 8px;
-  vertical-align: middle;
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.inpAndBtn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .newsDashboardPage > *,

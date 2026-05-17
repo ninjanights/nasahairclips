@@ -7,77 +7,9 @@ import {
   ChevronRight,
   Download,
   ExternalLink,
-  Heart,
   Maximize2,
   X,
 } from "lucide-react";
-
-import { addFavHelper, removeFavHelper, getFavHelper } from "../api/auth";
-import { useNavigate } from "react-router-dom";
-
-// add fav component
-function AddFav({ apodData }) {
-  const [isFav, setIsFav] = useState(false);
-  const navigate = useNavigate();
-
-  console.log("apodsss", apodData);
-
-  // check if its hearted
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
-    getFavHelper(token).then((res) => {
-      const exists = res.favouriteList?.some(
-        (fav) => fav.date === apodData?.date
-      );
-      setIsFav(exists);
-    });
-  }, [apodData]);
-
-  const handleHeartWarmth = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/auth/login");
-      return;
-    }
-    if (isFav) {
-      await removeFavHelper(token, { date: apodData?.date });
-      setIsFav(false);
-    } else {
-      await addFavHelper(token, {
-        date: apodData?.date,
-        title: apodData?.title,
-        url:
-          apodData?.media_type === "video"
-            ? apodData?.url
-            : apodData?.thumbnail_url || apodData?.url,
-        thumbnail_url: apodData?.thumbnail_url,
-        fullUrl: apodData?.fullUrl,
-        media_type: apodData?.media_type,
-      });
-      setIsFav(true);
-    }
-  };
-
-  return (
-    <div className="heartHeld">
-      <button
-        className="heartBtn"
-        onClick={handleHeartWarmth}
-        aria-label={isFav ? "Remove from favourites" : "Add to favourites"}
-      >
-        <Heart
-          className={`heart ${isFav ? "hearted" : ""}`}
-          fill={isFav ? "currentColor" : "none"}
-        />
-      </button>
-      <span className="heartCondition">
-        {isFav ? "Detach from favourites" : "Add to favourites"}
-      </span>
-    </div>
-  );
-}
 
 // full screen component
 function FullScr({ src, onClose, resolutionSeek, setResolutionSeek }) {
@@ -303,7 +235,7 @@ function ApodComponent({
             )}
             {(apodData?.media_type === "other" || !apodData?.url) && (
               <div className="otherMedia">
-                <p className="searchFavText">
+                <p className="searchText">
                   NASA didn't provide today's image/video link here. Click to
                   visit the official APOD site and view the Astronomy Picture of
                   the Day!
@@ -394,10 +326,6 @@ function ApodComponent({
                 >
                   {expanded ? "Seek" : "Hide"}
                 </button>
-              </div>
-
-              <div className="addFavPlusShareBtn">
-                <AddFav apodData={apodData} />
               </div>
 
               <div className="goNextPrev">

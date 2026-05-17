@@ -19,8 +19,8 @@
     --color-text-muted: hsl(0, 0%, 44%);
     --color-text-dim: hsl(0, 0%, 54%);
     --color-text-faint: hsl(0, 0%, 64%);
-    --color-accent: #756321;
-    --color-accent-strong: #66551a;
+    --color-accent: #e06a12;
+    --color-accent-strong: #c65300;
     --color-gallery-active: var(--color-accent);
     --color-loading-line: var(--color-accent);
     --color-auth-arc: rgba(0, 0, 0, 0.46);

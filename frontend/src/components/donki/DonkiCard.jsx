@@ -303,7 +303,7 @@ function IndieSection({ type, title, description, events, open, onToggle }) {
           <div className="indieEventCopy">
             <div className="eventTitleCount">
               <h6>{title}</h6>
-              <span className="favCount">{events.length}</span>
+              <span className="eventCount">{events.length}</span>
             </div>
             <p className="iItemDes">{description}</p>
           </div>

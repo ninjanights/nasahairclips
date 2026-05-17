@@ -206,7 +206,7 @@ function NewsDashboard() {
             <div className="selectedEventCopy">
               <div className="eventTitleCount">
                 <h6>{eventInfo[eventType]?.title}</h6>
-                <span className="favCount">{data.length}</span>
+                <span className="eventCount">{data.length}</span>
               </div>
               <p>{eventInfo[eventType]?.description}</p>
             </div>

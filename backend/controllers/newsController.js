@@ -15,20 +15,41 @@ const fetchFromDonki = async (endpoint) => {
     `https://api.nasa.gov/DONKI/${endpoint}?startDate=${start}&api_key=${NASA_API_KEY}`
   );
 
-  if (!res.ok) throw new Error(`faild to fetch ${endpoint}`);
+  if (!res.ok) {
+    const message = await res.text();
+    throw new Error(
+      `Failed to fetch ${endpoint}: ${res.status} ${res.statusText} ${message}`
+    );
+  }
   return res.json();
 };
 
 // ** 1. fn that fetches all DONKI type
 const fetchDonkiAll = async () => {
-  const [cme, flr, sep, gst, ips] = await Promise.all([
+  const [cme, flr, sep, gst, ips] = await Promise.allSettled([
     fetchFromDonki("CME"),
     fetchFromDonki("FLR"),
     fetchFromDonki("SEP"),
     fetchFromDonki("GST"),
     fetchFromDonki("IPS"),
   ]);
-  return { cme, flr, sep, gst, ips };
+
+  const getValue = (result, endpoint) => {
+    if (result.status === "fulfilled" && Array.isArray(result.value)) {
+      return result.value;
+    }
+
+    console.warn(result.reason?.message || `Failed to fetch ${endpoint}`);
+    return [];
+  };
+
+  return {
+    cme: getValue(cme, "CME"),
+    flr: getValue(flr, "FLR"),
+    sep: getValue(sep, "SEP"),
+    gst: getValue(gst, "GST"),
+    ips: getValue(ips, "IPS"),
+  };
 };
 
 // Helper: fetch latests
@@ -42,9 +63,12 @@ export const fetchLatestEvt = async (endpoint) => {
     `https://api.nasa.gov/DONKI/${endpoint}?startDate=${start}&api_key=${NASA_API_KEY}`
   );
 
-  console.log(res);
-
-  if (!res.ok) throw new Error(`Failed to fetch ${endpoint}`);
+  if (!res.ok) {
+    const message = await res.text();
+    throw new Error(
+      `Failed to fetch ${endpoint}: ${res.status} ${res.statusText} ${message}`
+    );
+  }
 
   const data = await res.json();
   // Sort by date & get latest 3
@@ -65,33 +89,33 @@ export const getEachEvent = async (req, res) => {
   try {
     const ep = req.params.event;
     const latestEvents = await fetchLatestEvt(ep);
-    const j = await res.json(latestEvents);
+    res.json(latestEvents);
   } catch (e) {
     console.log(e.message);
-    res.status(500).json({ error: e.message });
+    res.json([]);
   }
 };
 
 // 2. nasa tech transfer / news api
-const fetchNasaTech = async () => {
-  res = await fetch(
-    `https://api.nasa.gov/techtransfer/patent/?api_key=${NASA_API_KEY}`
-  );
-  return res.json();
-};
+// const fetchNasaTech = async () => {
+//   const res = await fetch(
+//     `https://api.nasa.gov/techtransfer/patent/?api_key=${NASA_API_KEY}`
+//   );
+//   return res.json();
+// };
 
 // 3. SpaceX Latest Launch
-const fetchSpaceXLaunches = async () => {
-  const res = await fetch(`https://api.spacexdata.com/v4/launches`);
-  return res.json();
-};
+// const fetchSpaceXLaunches = async () => {
+//   const res = await fetch(`https://api.spacexdata.com/v4/launches`);
+//   return res.json();
+// };
 
 export const getSpaceDashboardData = async (req, res) => {
   try {
     const results = await Promise.allSettled([
       fetchDonkiAll(),
-      fetchNasaTech(),
-      fetchSpaceXLaunches(),
+      // fetchNasaTech(),
+      // fetchSpaceXLaunches(),
     ]);
 
     res.status(200).json({
@@ -99,14 +123,14 @@ export const getSpaceDashboardData = async (req, res) => {
         results[0].status === "fulfilled"
           ? results[0].value
           : { error: "Failed to fetch DONKI data" }, // error
-      nasaNews:
-        results[1].status === "fulfilled"
-          ? results[1].value
-          : { error: "Failed to fetch NASA tech transfer data" },
-      spaceX:
-        results[2].status === "fulfilled"
-          ? results[2].value
-          : { error: "Failed to fetch SpaceX launches" },
+      // nasaNews:
+      //   results[1].status === "fulfilled"
+      //     ? results[1].value
+      //     : { error: "Failed to fetch NASA tech transfer data" },
+      // spaceX:
+      //   results[2].status === "fulfilled"
+      //     ? results[2].value
+      //     : { error: "Failed to fetch SpaceX launches" },
     });
   } catch (e) {
     res.status(500).json({ error: e.message });

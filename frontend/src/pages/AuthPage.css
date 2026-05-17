@@ -1,4 +1,4 @@
-/* signup page */
+/* continue page */
 .authPage {
   position: relative;
   display: flex;
@@ -10,7 +10,7 @@
   padding: 12px;
   overflow: hidden;
 }
-.signupLogo {
+.continueLogo {
   height: 48px;
   display: block;
 }
@@ -61,7 +61,7 @@
   justify-content: center;
   flex: 1;
   gap: 10px;
-  transform: translateY(-96px);
+  transform: translateY(-166px);
   margin-bottom: 80px;
 }
 .wallContainer h2 {
@@ -82,21 +82,58 @@
   transform: translateY(28px);
   margin-bottom: 200px;
 }
-.authLink{
-  color: var(--color-accent);
-  text-decoration: underline;
-  cursor: pointer;
-}
 .hasAcc{
   color: var(--color-text-muted);
   padding-bottom: 8px;
   
 }
+.continueCredits {
+  align-items: center;
+  color: var(--color-text-faint);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 10px;
+  font-weight: 300;
+  gap: 6px;
+  justify-content: center;
+  line-height: 1.4;
+  max-width: 460px;
+  padding-bottom: 4px;
+}
+.continueCredits a,
+.continueCredits strong {
+  color: var(--color-text-dim);
+  font-weight: 700;
+  text-decoration: none;
+}
+.continueNasaCredit,
+.continueCreditItem,
+.continueGithub {
+  align-items: center;
+  display: inline-flex;
+  gap: 5px;
+}
+.continueNasaCredit img {
+  height: 16px;
+  width: 26px;
+  object-fit: contain;
+  opacity: 0.72;
+}
+.continueGithub svg {
+  height: 13px;
+  width: 13px;
+}
+.continueCredits a:hover {
+  color: var(--color-text);
+}
+.continueCreditDot {
+  color: var(--color-text-faint);
+  font-size: 9px;
+}
 .slHeader{
   font-size: 12px;
   margin: 0;
 }
-
 @media (max-width: 640px) {
   .bothContainer {
     min-height: 480px;
@@ -105,11 +142,11 @@
 
   .wallContainer {
     gap: 8px;
-    transform: translateY(-92px);
+    transform: translateY(-162px);
     margin-bottom: 80px;
   }
 
-  .signupLogo {
+  .continueLogo {
     height: 36px;
   }
 

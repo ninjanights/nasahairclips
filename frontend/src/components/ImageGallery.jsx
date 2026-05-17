@@ -5,7 +5,7 @@ import { getMediaThumbnail } from "../utils/mediaThumb";
 import { useInViewOnce } from "../hooks/useInViewOnce";
 
 function ImageGallery({ apiKey, getApodIdFromDate, onSubmit }) {
-  const [pickAt, setPickAt] = useState("random");
+  const [pickAt, setPickAt] = useState("latest");
   const [page, setPage] = useState(0);
   const count = 10;
   const { ref, hasEnteredView } = useInViewOnce();

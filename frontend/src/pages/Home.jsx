@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
-function Home({ apodPictureData, usernameLocal }) {
+function Home({ apodPictureData }) {
   const navigate = useNavigate();
 
   return (
@@ -19,7 +19,6 @@ function Home({ apodPictureData, usernameLocal }) {
                 <h4>Access</h4>
                 <div className="flavs">
                   <span>Search Apod </span>
-                  <span>Heart Favourites</span>
                   <span>Gallery</span>
                 </div>
               </div>
@@ -74,40 +73,6 @@ function Home({ apodPictureData, usernameLocal }) {
           </div>
           <div className="sideB" onClick={() => navigate("/newsdashboard")}>
             <img className="cardIcon" src="sunCalm.svg"></img>
-          </div>
-        </div>
-
-        {/* join */}
-        <div className="cardJoin">
-          <div className="sideA">
-            <div
-              className="aa"
-              onClick={() => navigate(usernameLocal ? "/apod" : "/auth/login")}
-            >
-              <h3 className="cardFor">Join us</h3>
-              <p className="cardRead">
-                Keep a small galaxy of favorites, and let a fresh NASA sky find
-                you each day.
-              </p>
-              <div className="cardForFlav">
-                <h4>Unlock</h4>
-                <div className="flavs">
-                  <span>Favourites</span>
-                  <span>Apod Letters</span>
-                </div>
-              </div>
-            </div>
-            <span className="cardForC">
-              <a className="credit" href="https://api.nasa.gov/" target="_blank">
-                NASA Open APIs
-              </a>
-            </span>
-          </div>
-          <div
-            className="sideB"
-            onClick={() => navigate(usernameLocal ? "/apod" : "/auth/login")}
-          >
-            <img className="cardIcon" src="/swStuff.svg"></img>
           </div>
         </div>
     </div>

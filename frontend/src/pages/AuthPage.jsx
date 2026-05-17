@@ -1,38 +1,10 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import {
-  signupHelper,
-  loginHelper,
-  helpSendOtp,
-  helpEmailAvailability,
-  helpUsernameAvailability,
-} from "../api/auth";
+import { useState } from "react";
 import "./AuthPage.css";
-import OtpForm from "../components/OtpForm";
 
-function AuthPage({ setUserNameLocal }) {
-  const { type } = useParams();
-  const navigate = useNavigate();
-
-  const [username, setUserName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  const [authType, setAuthType] = useState(type || "login");
-  const [message, setMessage] = useState("");
-  const [showOtpForm, setShowOtpForm] = useState(false);
-
-  const [usernameAvailable, setUsernameAvailable] = useState(true);
-  const [emailAvailable, setEmailAvailable] = useState(true);
+function AuthPage() {
   const [arcGlowPoint, setArcGlowPoint] = useState({ x: 50, y: 38 });
 
   const authArcPath = "M -2 38 Q 50 -18 102 38";
-
-  useEffect(() => {
-    setAuthType(type === "signup" ? "signup" : "login");
-    setShowOtpForm(false);
-    setMessage("");
-  }, [type]);
 
   const handleArcGlowMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -45,90 +17,6 @@ function AuthPage({ setUserNameLocal }) {
       y: arcY,
     });
   };
-
-  // for 3 sec debounce - username
-  useEffect(() => {
-    if (authType !== "signup" || !username.trim()) return;
-    const timer = setTimeout(async () => {
-      const res = await helpUsernameAvailability(username);
-      setUsernameAvailable(res.available);
-      if (!res.available) setMessage("Username already exists");
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [username, authType]);
-
-  // for 3 sec debounce - email
-  useEffect(() => {
-    if (authType !== "signup" || !email.trim()) return;
-    const timer = setTimeout(async () => {
-      const res = await helpEmailAvailability(email);
-      setEmailAvailable(res.available);
-      if (!res.available) setMessage("Email already exists");
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [email, authType]);
-
-  // handles signup / login
-  const handleAuth = async () => {
-    let res;
-
-    if (authType === "signup") {
-      if (!usernameAvailable || !emailAvailable) {
-        setMessage("Please choose a different username or email");
-        return;
-      }
-      const sendRes = await helpSendOtp({ email });
-      setMessage(sendRes.message || sendRes.error || "");
-
-      if (sendRes.success) {
-        setShowOtpForm(true);
-      }
-    } else {
-      res = await loginHelper({ email, password });
-
-      if (res?.token) {
-        localStorage.setItem("token", res.token);
-        localStorage.setItem("username", res.user.username);
-        setUserNameLocal(res.user.username);
-
-        navigate("/apod");
-      }
-    }
-    if (res) setMessage(res.message || res.error || "");
-  };
-
-  // clear time
-  useEffect(() => {
-    if (message) {
-      const timer = setTimeout(() => {
-        setMessage("");
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [message]);
-
-  // show OTP form if we in verification insted
-  if (showOtpForm) {
-    return (
-      <OtpForm
-        email={email}
-        username={username}
-        password={password}
-        onVerified={async () => {
-          try {
-            const signupRes = await signupHelper({ username, email, password });
-            setMessage(signupRes.message || signupRes.error || "");
-            if (signupRes.success) {
-              setShowOtpForm(false);
-              navigate("/apod");
-            }
-          } catch (e) {
-            setMessage(signupRes.message || "");
-          }
-        }}
-      />
-    );
-  }
 
   return (
     <div className="authPage" onMouseMove={handleArcGlowMove}>
@@ -157,72 +45,52 @@ function AuthPage({ setUserNameLocal }) {
       </svg>
       <div className="bothContainer">
         <div className="wallContainer">
-          <img className="signupLogo" src="/swStuff.svg"></img>
+          <img className="continueLogo" src="/swStuff.svg"></img>
           <h2>Objects from NASA</h2>
         </div>
 
         <div className="authContainer">
-          <h3 className="slHeader">
-            {authType === "signup" ? "Sign up" : "Log in"}
-          </h3>
-
-          <div className="authSwitchText">
-            {authType === "login" ? (
-              <p className="hasAcc">
-                Don't have an account?{" "}
-                <span
-                  className="authLink"
-                  onClick={() => navigate("/auth/signup")}
-                >
-                  Sign Up
-                </span>
-              </p>
-            ) : (
-              <p className="hasAcc">
-                Already have an account?{" "}
-                <span
-                  className="authLink"
-                  onClick={() => navigate("/auth/login")}
-                >
-                  Log In
-                </span>
-              </p>
-            )}
+          <div className="continueCredits">
+            <span className="continueNasaCredit">
+              <img src="/lineNasa.svg" alt="NASA" />
+              <span>All rights reserved. NASA imagery and data acknowledged.</span>
+            </span>
+            <span className="continueCreditDot" aria-hidden="true">
+              ·
+            </span>
+            <span className="continueCreditItem">
+              <span>Imagery and Data</span>
+              <strong>NASA Open APIs</strong>
+            </span>
+            <span className="continueCreditDot" aria-hidden="true">
+              ·
+            </span>
+            <span className="continueCreditItem">
+              <span>Source stream</span>
+              <a href="https://api.nasa.gov/" target="_blank" rel="noreferrer">
+                api.nasa.gov
+              </a>
+            </span>
+            <span className="continueCreditDot" aria-hidden="true">
+              ·
+            </span>
+            <a
+              className="continueGithub"
+              href="https://github.com/ninjanights"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span>ninjanights</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                role="img"
+              >
+                <path d="M12 2C6.48 2 2 6.58 2 12.24c0 4.52 2.86 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.9c-2.78.62-3.36-1.22-3.36-1.22-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.56 2.35 1.11 2.92.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.33 9.33 0 0 1 12 6.94c.85 0 1.7.12 2.5.34 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9v2.8c0 .27.18.59.69.49A10.16 10.16 0 0 0 22 12.24C22 6.58 17.52 2 12 2Z" />
+              </svg>
+            </a>
           </div>
-
-          {message && <p className="authMessage">{message}</p>}
-          {/*  form */}
-          {authType === "signup" && (
-            <input
-              className="inpBox"
-              type="text"
-              placeholder="username"
-              value={username}
-              onChange={(e) => setUserName(e.target.value)}
-            />
-          )}
-          <input
-            className="inpBox"
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <input
-            className="inpBox"
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-
-          <button
-            className="otpbtns"
-            style={{ marginTop: "12px" }}
-            onClick={handleAuth}
-          >
-            {authType === "signup" ? "Sign up" : "Log in"}
-          </button>
         </div>
       </div>
     </div>
