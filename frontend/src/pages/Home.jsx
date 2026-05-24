@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { VideoFallbackThumb } from "../components/VideoFallbackThumb";
 import { getMediaThumbnail } from "../utils/mediaThumb";
+import { publicAsset } from "../constants/assets";
 
 function Home({ apodPictureData }) {
   const navigate = useNavigate();
@@ -78,7 +79,7 @@ function Home({ apodPictureData }) {
             </span>
           </div>
           <div className="sideB" onClick={() => navigate("/newsdashboard")}>
-            <img className="cardIcon" src="/sunCalm.svg"></img>
+            <img className="cardIcon" src={publicAsset("sunCalm.svg")}></img>
           </div>
         </div>
     </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./AuthPage.css";
+import { publicAsset } from "../constants/assets";
 
 function AuthPage() {
   const [arcGlowPoint, setArcGlowPoint] = useState({ x: 50, y: 10 });
@@ -45,14 +46,14 @@ function AuthPage() {
       </svg>
       <div className="bothContainer">
         <div className="wallContainer">
-          <img className="continueLogo" src="/swStuff.svg"></img>
+          <img className="continueLogo" src={publicAsset("swStuff.svg")}></img>
           <h2>Objects from NASA</h2>
         </div>
 
         <div className="authContainer">
           <div className="continueCredits">
             <span className="continueNasaCredit">
-              <img src="/lineNasa.svg" alt="NASA" />
+              <img src={publicAsset("lineNasa.svg")} alt="NASA" />
               <span>All rights reserved. NASA imagery and data acknowledged.</span>
             </span>
             <span className="continueCreditDot" aria-hidden="true">

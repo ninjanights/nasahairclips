@@ -1,9 +1,11 @@
+import { publicAsset } from "../constants/assets";
+
 function AppFooter() {
   return (
     <footer className="appFooter">
       <div className="footerBrand">
         <div className="footerNasaCredit">
-          <img src="/lineNasa.svg" alt="NASA" className="footerNasaMark" />
+          <img src={publicAsset("lineNasa.svg")} alt="NASA" className="footerNasaMark" />
           <span className="footerPoem">Borrowed light, credited sky.</span>
         </div>
 

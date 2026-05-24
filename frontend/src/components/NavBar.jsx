@@ -1,6 +1,7 @@
 import { Link, useLocation, NavLink } from "react-router-dom";
 import { FileText, Moon, Sun } from "lucide-react";
 import { useSpaceDashboard } from "../context/useSpaceDashboard";
+import { publicAsset } from "../constants/assets";
 
 function NavBar({ theme, setTheme }) {
   const location = useLocation();
@@ -24,7 +25,7 @@ function NavBar({ theme, setTheme }) {
   return (
     <nav className="navbarCard">
       <NavLink to="/nasahairclips" className="navBrandBlock">
-        <img src="/lineNasa.svg" alt="NASA" className="navNasaMark" />
+        <img src={publicAsset("lineNasa.svg")} alt="NASA" className="navNasaMark" />
         <span className="navBrandText">
           <span className="navBrandName">NASA Hair Clips</span>
           <span className="navPageName">{pageTitle}</span>
