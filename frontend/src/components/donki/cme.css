@@ -3,24 +3,32 @@
   justify-content: center;
   width: 100%;
 }
-.donkiLoadingLine {
-  margin-bottom: 4px;
-}
 .donkiTopLine {
-  background-color: var(--color-surface-3);
   height: 1px;
   overflow: hidden;
   position: relative;
   width: 100%;
 }
-.donkiTopLineActive::before {
-  animation: loadingLineSlide 1.1s linear infinite;
-  background-color: var(--color-loading-line);
+.donkiTopLine::after {
+  background-color: var(--color-surface-3);
   content: "";
-  inset-block: 0;
-  left: 0;
+  height: 1px;
+  inset-inline: 0;
   position: absolute;
+  top: 0;
+  transform: scaleY(0.5);
+  transform-origin: top;
+}
+.donkiTopLineActive::before {
+  content: "";
+  position: absolute;
+  height: 1px;
+  left: 0;
+  top: 0;
   width: 34%;
+  background-color: var(--color-loading-line);
+  animation: loadingLineSlide 1.1s linear infinite;
+  z-index: 1;
 }
 
 .eachCmeCard {
@@ -132,7 +140,7 @@ p {
     gap: 6px;
   }
   .separatedFact {
-    grid-template-columns: 14px 44px minmax(0, 1fr);
+    grid-template-columns: 20px 44px minmax(0, 1fr);
   }
   .cmeInlineDeck .cardsDeck {
     grid-auto-columns: unset;
@@ -217,9 +225,9 @@ p {
 }
 .evtNameId {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 .evtNameId .smallIcon {
   color: var(--color-accent);
@@ -242,6 +250,33 @@ p {
   align-items: center;
   display: flex;
   gap: 6px;
+}
+.cmeHeaderIconSlot,
+.eventIconSlot {
+  align-items: center;
+  color: var(--color-accent);
+  display: inline-flex;
+  flex: 0 0 20px;
+  justify-content: center;
+  min-width: 20px;
+  width: 20px;
+}
+.cmeHeaderIconSlot.iconTag,
+.eventIconSlot.iconTag {
+  flex-direction: column;
+  gap: 2px;
+}
+.cmeHeaderIconSlot .smallIcon,
+.cmeHeaderIconSlot .cmeFactIcon,
+.eventIconSlot .smallIcon,
+.eventIconSlot .cmeFactIcon {
+  height: 14px;
+  width: 14px;
+}
+.cmeHeaderIconSlot .secSubTextii,
+.eventIconSlot .secSubTextii {
+  font-size: 7px;
+  line-height: 1;
 }
 .cmeInfoBoxes {
   display: grid;
@@ -286,9 +321,9 @@ p {
   background-color: var(--color-surface-2);
   border-radius: 4px;
   display: flex;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  padding: 5px;
+  padding: 12px;
 }
 .cmeFactIcon {
   color: var(--color-accent);
@@ -335,7 +370,7 @@ p {
 .analysisBox {
   background-color: var(--color-surface-2);
   border-radius: 4px;
-  padding: 6px;
+  padding: 12px;
   width: 100%;
   gap: 4px;
   display: flex;
@@ -382,7 +417,7 @@ p {
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  padding: 8px;
+  padding: 12px;
 }
 .instTitle {
   flex: 0 0 auto;
@@ -562,11 +597,27 @@ p {
   width: 100%;
   height: 4px;
   border-radius: 4px;
+  overflow: hidden;
+}
+:root[data-theme="light"] .progressBar {
+  background-color: var(--color-surface-3);
 }
 .progressFill {
   height: 4px;
-  border-radius: 4px;
-  background-color: var(--color-success);
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(
+    90deg,
+    #bfc3c4 0%,
+    #cdd1d2 68%,
+    #e4e6e7 78%,
+    #c7f5ff 84%,
+    #bff7cf 88%,
+    #fff2a8 92%,
+    #ffc3a0 96%,
+    #e5c6ff 100%
+  );
+  transition: width 1.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: width;
 }
 .etaComplete {
   display: flex;
@@ -611,6 +662,15 @@ p {
   flex-direction: column;
   align-items: center;
   justify-content: space-around;
+}
+.separatedDashboardCard {
+  background-color: var(--color-surface-1);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  width: 100%;
 }
 .rFlr {
   background-color: var(--color-surface-3);
@@ -727,7 +787,7 @@ p {
   gap: 4px;
   flex-wrap: wrap;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-border-strong);
+  border-bottom: none;
 }
 .tBtnAndDes {
   display: flex;
@@ -757,14 +817,24 @@ p {
   cursor: pointer;
 }
 .eachEventContainer {
-  border-bottom: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   justify-content: space-between;
+  position: relative;
   width: 100%;
   padding-block: 12px;
+}
+.eachEventContainer::after {
+  background-color: var(--color-surface-3);
+  bottom: 0;
+  content: "";
+  height: 1px;
+  inset-inline: 0;
+  position: absolute;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
 }
 .eachEBtns {
   display: flex;
@@ -890,8 +960,8 @@ p {
 .separatedEventTitle .smallIcon {
   color: var(--color-accent);
   flex: 0 0 auto;
-  height: 16px;
-  width: 16px;
+  height: 14px;
+  width: 14px;
 }
 .separatedEventName {
   color: var(--color-text-soft);
@@ -923,13 +993,14 @@ p {
   background-color: var(--color-surface-1);
   border-radius: 4px;
   color: var(--color-text-muted);
-  display: flex;
+  display: grid;
   gap: 6px;
-  padding: 5px 6px;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  padding: 5px 6px 5px 0;
 }
 .separatedWhen strong {
   color: var(--color-text-soft);
-  margin-left: auto;
+  justify-self: end;
 }
 .separatedFacts {
   display: flex;
@@ -940,7 +1011,7 @@ p {
   align-items: center;
   display: grid;
   gap: 6px;
-  grid-template-columns: 14px 48px minmax(0, 1fr);
+  grid-template-columns: 20px 48px minmax(0, 1fr);
 }
 .separatedFact .pVal {
   line-height: 1.25;
@@ -965,11 +1036,26 @@ p {
   width: 100%;
   border-radius: 2px;
 }
+.dId,
+.dataBlocks h6 {
+  color: var(--color-text-soft);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0;
+}
+.dataBlocks h6 span {
+  color: inherit;
+  font: inherit;
+}
 .indiesContainer {
   display: flex;
   width: 100%;
   flex-direction: column;
   gap: 8px;
+}
+.cmeIndiesContainer {
+  margin-top: 4px;
 }
 .indieRack {
   display: flex;
@@ -1023,8 +1109,18 @@ p {
 .dashContWrapper {
   width: 100%;
   padding-block: 12px;
-  border-bottom: 1px solid var(--color-border-strong);
   display: flex;
+  position: relative;
+}
+.dashContWrapper::after {
+  background-color: var(--color-surface-3);
+  bottom: 0;
+  content: "";
+  height: 1px;
+  inset-inline: 0;
+  position: absolute;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
 }
 .sunHolder {
   background-color: var(--color-bg);
@@ -1038,12 +1134,85 @@ p {
   min-width: min(100%, 560px);
   order: -1;
 }
+.cmeRangeCard {
+  align-items: center;
+  color: var(--color-text-dim);
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 0 4px;
+  width: 100%;
+}
+.cmeRangeCopy {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cmeRangeCopy strong {
+  color: var(--color-text-soft);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.cmeRangeBtns {
+  align-items: center;
+  box-shadow: inset 0 0 0 0.5px var(--color-surface-3);
+  border-radius: 999px;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  min-width: 58px;
+  overflow: hidden;
+  padding: 1px;
+}
+.cmeRangeBtns .galleryPageBtn {
+  border-radius: 999px;
+  min-height: 24px;
+  min-width: 26px;
+  padding: 3px;
+}
+.cmeRangeBtns .galleryPageBtn:hover:not(:disabled) {
+  background-color: var(--color-surface-2);
+}
+.cmeRangeBtns .galleryPageIcon {
+  height: 16px;
+  width: 16px;
+}
 .sunRoom {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   position: relative;
+}
+.cmePinGroup {
+  animation: cmePinIn 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--pin-delay, 0ms);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cmePinCore {
+  transition: fill 280ms ease, r 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cmePinRing {
+  transition: stroke-dashoffset 1.45s cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 280ms ease;
+}
+@keyframes cmePinIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.28);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .l {
@@ -1124,6 +1293,7 @@ p {
 .dashboardDonki,
 .dashContWrapper,
 .eachEventContainer,
+.separatedDashboardCard,
 .dataBlocks {
   width: 100%;
 }
@@ -1153,9 +1323,16 @@ p {
     flex-direction: column;
     gap: 8px;
   }
+  .dashContainer {
+    padding-inline: 4px;
+  }
+  .separatedDashboardCard {
+    padding: 8px 4px;
+  }
   .sunHolder {
     min-width: 0;
-    padding: 8px 0;
+    padding: 8px 4px;
+    width: 100%;
   }
   .sunRoom {
     max-width: 100%;
@@ -1167,6 +1344,7 @@ p {
   }
   .eachCmeCard {
     min-width: 0;
+    width: 100%;
   }
   .headings {
     align-items: flex-start;

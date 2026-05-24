@@ -21,12 +21,68 @@ function getYoutubeVideoId(url) {
   return null;
 }
 
+function getVideoFileType(url = "") {
+  try {
+    const path = new URL(url).pathname.toLowerCase();
+    const extension = path.split(".").pop();
+    const videoTypes = {
+      mp4: "video/mp4",
+      webm: "video/webm",
+      ogg: "video/ogg",
+      ogv: "video/ogg",
+      mov: "video/quicktime",
+    };
+
+    return videoTypes[extension] || "";
+  } catch {
+    return "";
+  }
+}
+
+function getEmbeddableVideoUrl(url) {
+  if (!url) return "";
+
+  try {
+    const parsedUrl = new URL(url);
+    const hostname = parsedUrl.hostname.replace(/^www\./, "");
+
+    if (hostname === "youtube.com" || hostname === "m.youtube.com") {
+      const videoId =
+        parsedUrl.searchParams.get("v") ||
+        (parsedUrl.pathname.includes("/embed/")
+          ? parsedUrl.pathname.split("/embed/")[1]?.split("/")[0]
+          : "");
+
+      return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : "";
+    }
+
+    if (hostname === "youtu.be") {
+      const videoId = parsedUrl.pathname.split("/").filter(Boolean)[0];
+      return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : "";
+    }
+
+    if (
+      hostname === "youtube-nocookie.com" ||
+      hostname === "player.vimeo.com"
+    ) {
+      return url;
+    }
+  } catch {
+    return "";
+  }
+
+  return "";
+}
+
 function isUsableThumbnail(url) {
   if (!url) return false;
 
   try {
     const parsedUrl = new URL(url);
+    const hostname = parsedUrl.hostname.replace(/^www\./, "");
     const path = parsedUrl.pathname.toLowerCase();
+
+    if (hostname === "img.youtube.com") return false;
 
     return /\.(avif|gif|jpe?g|png|webp)$/.test(path);
   } catch {
@@ -39,8 +95,7 @@ function getMediaThumbnail(item) {
   if (item.media_type !== "video") return item.url || "";
   if (isUsableThumbnail(item.thumbnail_url)) return item.thumbnail_url;
 
-  const youtubeId = getYoutubeVideoId(item.url);
-  return youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : "";
+  return "";
 }
 
-export { getMediaThumbnail };
+export { getEmbeddableVideoUrl, getMediaThumbnail, getVideoFileType };

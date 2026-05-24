@@ -1,12 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 function DatePicker({ onSubmit, setYear, setMonth, setDay, year, month, day }) {
   const [weekData, setWeekData] = useState(null);
   const currentYear = new Date().getFullYear();
-  const allYears = Array.from(
-    { length: currentYear - 1995 + 1 },
-    (_, i) => currentYear - i
+  const allYears = useMemo(
+    () =>
+      Array.from(
+        { length: currentYear - 1995 + 1 },
+        (_, i) => currentYear - i
+      ),
+    [currentYear]
   );
   const yearsPerPage = 7;
   const maxPage = Math.floor((allYears.length - 1) / yearsPerPage);
@@ -23,7 +27,7 @@ function DatePicker({ onSubmit, setYear, setMonth, setDay, year, month, day }) {
 
     const selectedPageIdx = Math.floor(selectedYearIdx / yearsPerPage);
     setYearPageIdx(selectedPageIdx);
-  }, [year]);
+  }, [allYears, year]);
 
   // generate weeks fn
   function generateWeeks(year, month) {

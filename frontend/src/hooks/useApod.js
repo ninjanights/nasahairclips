@@ -1,15 +1,16 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 
+import { API_ROUTES } from "../constants/apiRoutes";
+import { FIRST_APOD_DATE_STRING } from "../constants/apod";
+
 function useApod({ dateParam, resolutionSeek }) {
   const [apodData, setApodData] = useState(null);
   const [loading, setLoading] = useState(null);
   const [error, setError] = useState(null);
 
-  const API_KEY = "O4Mt4YJux79o8Yqqk0V1UjsBQmnDa8ap7ExxMx9q";
-
   function getApodIdFromDate(dateString) {
-    const startDate = new Date("1995-06-16");
+    const startDate = new Date(FIRST_APOD_DATE_STRING);
     const targetDate = new Date(dateString);
     const today = new Date();
 
@@ -40,16 +41,12 @@ function useApod({ dateParam, resolutionSeek }) {
       while (currentDate <= today) {
         try {
           const formattedDate = currentDate.toISOString().split("T")[0];
-          const response = await axios.get(
-            `https://api.nasa.gov/planetary/apod`,
-            {
-              params: {
-                api_key: API_KEY,
-                date: formattedDate,
-                thumbs: true,
-              },
-            }
-          );
+          const response = await axios.get(API_ROUTES.apod, {
+            params: {
+              date: formattedDate,
+              thumbs: true,
+            },
+          });
 
           const {
             title,
@@ -84,7 +81,6 @@ function useApod({ dateParam, resolutionSeek }) {
             currentDate.setDate(currentDate.getDate() + 1);
           } else {
             setError(err);
-            console.log(err.message);
             break;
           }
         }

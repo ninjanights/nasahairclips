@@ -1,21 +1,27 @@
 import { useCallback, useEffect, useState, useRef } from "react";
 import axios from "axios";
 
-const First_Apod_Date = new Date("1995-06-16");
+import { API_ROUTES } from "../constants/apiRoutes";
+import {
+  FIRST_APOD_DATE,
+  IMAGE_GALLERY_BACKWARD_WINDOW_DAYS,
+  IMAGE_GALLERY_FORWARD_WINDOW_DAYS,
+} from "../constants/apod";
+
 const today = new Date();
 const imageGalleryCache = new Map();
 
 // random date
 function getRandomApodDate() {
-  const start = First_Apod_Date.getTime();
+  const start = FIRST_APOD_DATE.getTime();
 
   const end = today.getTime();
   const randomTime = start + Math.random() * (end - start);
   return new Date(randomTime);
 }
 
-function useFetchImgOnly({ count = 18, apiKey, pickAt, enabled = true }) {
-  const cacheKey = `${apiKey}:${count}:${pickAt}`;
+function useFetchImgOnly({ count = 18, pickAt, enabled = true }) {
+  const cacheKey = `${count}:${pickAt}`;
   const cached = imageGalleryCache.get(cacheKey);
   const [images, setImages] = useState(cached?.items || []);
   const [loading, setLoading] = useState(false);
@@ -39,7 +45,7 @@ function useFetchImgOnly({ count = 18, apiKey, pickAt, enabled = true }) {
         currentDate = currentDateRef.current || new Date(today);
         direction = "backward";
       } else if (pickAt === "oldest") {
-        currentDate = currentDateRef.current || new Date(First_Apod_Date);
+        currentDate = currentDateRef.current || new Date(FIRST_APOD_DATE);
         direction = "forward";
       } else if (pickAt === "random") {
         currentDate = currentDateRef.current || getRandomApodDate();
@@ -54,19 +60,22 @@ function useFetchImgOnly({ count = 18, apiKey, pickAt, enabled = true }) {
           if (direction === "backward") {
             endDate = new Date(currentDate);
             startDate = new Date(currentDate);
-            startDate.setDate(startDate.getDate() - 9);
-            if (startDate < First_Apod_Date) startDate = First_Apod_Date;
+            startDate.setDate(
+              startDate.getDate() - IMAGE_GALLERY_BACKWARD_WINDOW_DAYS
+            );
+            if (startDate < FIRST_APOD_DATE) startDate = FIRST_APOD_DATE;
           } else {
             startDate = new Date(currentDate);
             endDate = new Date(currentDate);
-            endDate.setDate(endDate.getDate() + 18);
+            endDate.setDate(
+              endDate.getDate() + IMAGE_GALLERY_FORWARD_WINDOW_DAYS
+            );
             if (endDate > today) endDate = today;
           }
 
           // fetch for this range
-          const res = await axios.get(`https://api.nasa.gov/planetary/apod`, {
+          const res = await axios.get(API_ROUTES.apodRange, {
             params: {
-              api_key: apiKey,
               start_date: startDate.toISOString().split("T")[0],
               end_date: endDate.toISOString().split("T")[0],
             },
@@ -95,7 +104,7 @@ function useFetchImgOnly({ count = 18, apiKey, pickAt, enabled = true }) {
           if (direction === "backward") {
             currentDate = new Date(startDate);
             currentDate.setDate(currentDate.getDate() - 1);
-            if (currentDate < First_Apod_Date) break;
+            if (currentDate < FIRST_APOD_DATE) break;
           } else {
             currentDate = new Date(endDate);
             currentDate.setDate(currentDate.getDate() + 1);
@@ -113,13 +122,15 @@ function useFetchImgOnly({ count = 18, apiKey, pickAt, enabled = true }) {
           });
           return nextImages;
         });
+        return imgArr.length;
       } catch (e) {
         setError(e);
+        return 0;
       } finally {
         setLoading(false);
       }
     },
-    [count, apiKey, enabled, pickAt, cacheKey]
+    [count, enabled, cacheKey]
   );
 
   useEffect(() => {

@@ -3,7 +3,6 @@ import { getMediaThumbnail } from "../utils/mediaThumb";
 import { VideoFallbackThumb } from "./VideoFallbackThumb";
 
 function RecentlyViewed({ data, setDateParam }) {
-  console.log("dataa", data);
   return (
     data &&
     data.map((pic, i) => (
@@ -19,7 +18,7 @@ function RecentlyViewed({ data, setDateParam }) {
             {pic.media_type === "video" && !getMediaThumbnail(pic) ? (
               <VideoFallbackThumb />
             ) : pic.media_type === "other" || !getMediaThumbnail(pic) ? (
-              <span className="unknownMedia">Unknown Media Type</span>
+              <VideoFallbackThumb type="unknown" />
             ) : (
               <img
                 src={getMediaThumbnail(pic)}

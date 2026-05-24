@@ -1,138 +1,170 @@
-import dotenv from "dotenv";
-// import fetch from "node-fetch";
+import axios from "axios";
 
-dotenv.config();
+import { env } from "../config/env.js";
+import {
+  CME_LOOKBACK_DAYS,
+  DEFAULT_DONKI_LOOKBACK_DAYS,
+  DONKI_CACHE_TTL_MS,
+  NASA_DONKI_BASE_URL,
+  NASA_REQUEST_TIMEOUT_MS,
+  NASA_RETRY_COUNT,
+  NASA_RETRY_DELAY_MS,
+} from "../constants/nasa.js";
+import { getPastDateRange } from "../utils/dateRange.js";
+import { mapDonkiPayload } from "../utils/nasaMappers.js";
 
-const NASA_API_KEY = process.env.NASA_API_KEY;
+const donkiCache = new Map();
+const pendingDonkiRequests = new Map();
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const shouldRetryNasaRequest = (error) => {
+  const status = error.response?.status;
+  return status === 429 || status === 503 || status >= 500 || !status;
+};
+
+const getDonkiCacheKey = (endpoint, range) =>
+  `${endpoint}:${range.startDate}:${range.endDate}`;
 
 // ** helper fn
-const fetchFromDonki = async (endpoint) => {
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - 3);
-  const start = startDate.toISOString().split("T")[0];
+const fetchFromDonki = async (
+  endpoint,
+  range = getPastDateRange(DEFAULT_DONKI_LOOKBACK_DAYS)
+) => {
+  const cacheKey = getDonkiCacheKey(endpoint, range);
+  const cached = donkiCache.get(cacheKey);
 
-  const res = await fetch(
-    `https://api.nasa.gov/DONKI/${endpoint}?startDate=${start}&api_key=${NASA_API_KEY}`
-  );
-
-  if (!res.ok) {
-    const message = await res.text();
-    throw new Error(
-      `Failed to fetch ${endpoint}: ${res.status} ${res.statusText} ${message}`
-    );
+  if (cached && Date.now() - cached.cachedAt < DONKI_CACHE_TTL_MS) {
+    return cached.data;
   }
-  return res.json();
+
+  if (pendingDonkiRequests.has(cacheKey)) {
+    return pendingDonkiRequests.get(cacheKey);
+  }
+
+  const request = (async () => {
+    let lastError;
+
+    for (let attempt = 0; attempt <= NASA_RETRY_COUNT; attempt += 1) {
+      try {
+        const res = await axios.get(`${NASA_DONKI_BASE_URL}/${endpoint}`, {
+          params: {
+            startDate: range.startDate,
+            endDate: range.endDate,
+            api_key: env.nasaApiKey,
+          },
+          timeout: NASA_REQUEST_TIMEOUT_MS,
+        });
+
+        const data = mapDonkiPayload(endpoint, res.data);
+
+        donkiCache.set(cacheKey, {
+          cachedAt: Date.now(),
+          data,
+        });
+
+        return data;
+      } catch (error) {
+        lastError = error;
+
+        if (attempt >= NASA_RETRY_COUNT || !shouldRetryNasaRequest(error)) {
+          break;
+        }
+
+        await sleep(NASA_RETRY_DELAY_MS * (attempt + 1));
+      }
+    }
+
+    throw lastError;
+  })();
+
+  pendingDonkiRequests.set(cacheKey, request);
+
+  try {
+    return await request;
+  } finally {
+    pendingDonkiRequests.delete(cacheKey);
+  }
 };
 
 // ** 1. fn that fetches all DONKI type
 const fetchDonkiAll = async () => {
-  const [cme, flr, sep, gst, ips] = await Promise.allSettled([
-    fetchFromDonki("CME"),
-    fetchFromDonki("FLR"),
-    fetchFromDonki("SEP"),
-    fetchFromDonki("GST"),
-    fetchFromDonki("IPS"),
-  ]);
+  const endpoints = [
+    ["cme", "CME", getPastDateRange(CME_LOOKBACK_DAYS)],
+    ["flr", "FLR"],
+    ["sep", "SEP"],
+    ["gst", "GST"],
+    ["ips", "IPS"],
+  ];
+  const donki = {
+    cme: [],
+    flr: [],
+    sep: [],
+    gst: [],
+    ips: [],
+  };
 
-  const getValue = (result, endpoint) => {
-    if (result.status === "fulfilled" && Array.isArray(result.value)) {
-      return result.value;
+  for (const [key, endpoint, range] of endpoints) {
+    try {
+      const data = await fetchFromDonki(endpoint, range);
+      donki[key] = Array.isArray(data) ? data : [];
+    } catch (error) {
+      console.warn(error.response?.data?.msg || `Failed to fetch ${endpoint}`);
     }
-
-    console.warn(result.reason?.message || `Failed to fetch ${endpoint}`);
-    return [];
-  };
-
-  return {
-    cme: getValue(cme, "CME"),
-    flr: getValue(flr, "FLR"),
-    sep: getValue(sep, "SEP"),
-    gst: getValue(gst, "GST"),
-    ips: getValue(ips, "IPS"),
-  };
-};
-
-// Helper: fetch latests
-export const fetchLatestEvt = async (endpoint) => {
-  if (!endpoint) throw new Error("No endpoint receved");
-
-  const startD = new Date();
-  startD.setDate(startD.getDate() - 30);
-  const start = startD.toISOString().split("T")[0];
-  const res = await fetch(
-    `https://api.nasa.gov/DONKI/${endpoint}?startDate=${start}&api_key=${NASA_API_KEY}`
-  );
-
-  if (!res.ok) {
-    const message = await res.text();
-    throw new Error(
-      `Failed to fetch ${endpoint}: ${res.status} ${res.statusText} ${message}`
-    );
   }
 
-  const data = await res.json();
-  // Sort by date & get latest 3
-  return data
-    .sort((a, b) => {
-      const dateA = new Date(
-        a.startTime || a.eventTime || a.peakTime || a.timeTag || 0
-      );
-      const dateB = new Date(
-        b.startTime || b.eventTime || b.peakTime || b.timeTag || 0
-      );
-      return dateB - dateA;
-    })
-    .slice(0, 3);
+  return donki;
 };
-// call helper EachEvent
-export const getEachEvent = async (req, res) => {
+
+export const getCmeRange = async (req, res) => {
   try {
-    const ep = req.params.event;
-    const latestEvents = await fetchLatestEvt(ep);
-    res.json(latestEvents);
+    const range =
+      req.query.startDate && req.query.endDate
+        ? {
+            startDate: req.query.startDate,
+            endDate: req.query.endDate,
+          }
+        : getPastDateRange(CME_LOOKBACK_DAYS);
+
+    const cme = await fetchFromDonki("CME", range);
+    res.status(200).json({
+      cme: Array.isArray(cme) ? cme : [],
+      range,
+    });
   } catch (e) {
-    console.log(e.message);
-    res.json([]);
+    console.warn(e.response?.data?.msg || e.message);
+    res.status(200).json({
+      cme: [],
+      range:
+        req.query.startDate && req.query.endDate
+          ? {
+              startDate: req.query.startDate,
+              endDate: req.query.endDate,
+            }
+          : getPastDateRange(CME_LOOKBACK_DAYS),
+      error: "NASA DONKI is temporarily unavailable.",
+    });
   }
 };
-
-// 2. nasa tech transfer / news api
-// const fetchNasaTech = async () => {
-//   const res = await fetch(
-//     `https://api.nasa.gov/techtransfer/patent/?api_key=${NASA_API_KEY}`
-//   );
-//   return res.json();
-// };
-
-// 3. SpaceX Latest Launch
-// const fetchSpaceXLaunches = async () => {
-//   const res = await fetch(`https://api.spacexdata.com/v4/launches`);
-//   return res.json();
-// };
 
 export const getSpaceDashboardData = async (req, res) => {
   try {
-    const results = await Promise.allSettled([
-      fetchDonkiAll(),
-      // fetchNasaTech(),
-      // fetchSpaceXLaunches(),
-    ]);
+    const donki = await fetchDonkiAll();
 
     res.status(200).json({
-      donki:
-        results[0].status === "fulfilled"
-          ? results[0].value
-          : { error: "Failed to fetch DONKI data" }, // error
-      // nasaNews:
-      //   results[1].status === "fulfilled"
-      //     ? results[1].value
-      //     : { error: "Failed to fetch NASA tech transfer data" },
-      // spaceX:
-      //   results[2].status === "fulfilled"
-      //     ? results[2].value
-      //     : { error: "Failed to fetch SpaceX launches" },
+      donki,
     });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    console.warn(e.response?.data?.msg || e.message);
+    res.status(200).json({
+      donki: {
+        cme: [],
+        flr: [],
+        sep: [],
+        gst: [],
+        ips: [],
+      },
+      error: "NASA DONKI is temporarily unavailable.",
+    });
   }
 };

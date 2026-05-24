@@ -1,13 +1,29 @@
-import React, { useMemo, useEffect, useState } from "react";
+import React, { useCallback, useMemo, useEffect, useState } from "react";
 
 import {
   DonkiCard,
   DonkiEventIcon,
-  IndieFlrGis,
   EachEvent,
 } from "../components/donki/DonkiCard.jsx";
-import { useEachEvent } from "../hooks/useEachEvent.js";
-import { useSpaceDashboard } from "../context/SpaceDashboardContext.jsx";
+import { useSpaceDashboard } from "../context/useSpaceDashboard.js";
+import { CME_RANGE_DAYS } from "../constants/dashboard.js";
+
+function formatDateParam(date) {
+  return date.toISOString().split("T")[0];
+}
+
+function getCmeRange(offset = 0) {
+  const endDate = new Date();
+  endDate.setDate(endDate.getDate() - offset * CME_RANGE_DAYS);
+
+  const startDate = new Date(endDate);
+  startDate.setDate(endDate.getDate() - (CME_RANGE_DAYS - 1));
+
+  return {
+    startDate: formatDateParam(startDate),
+    endDate: formatDateParam(endDate),
+  };
+}
 
 function NewsDashboard() {
   const [cmeData, setCmeData] = useState([]);
@@ -17,29 +33,66 @@ function NewsDashboard() {
   const [sepData, setSepData] = useState([]);
   const [selectedCme, setSelectedCme] = useState(null);
   const [selectedRelated, setSelectedRelated] = useState(null);
+  const [cmeRangeOffset, setCmeRangeOffset] = useState(0);
 
   // **
   // Each Evt
   const [eventType, setEventType] = useState("GST");
-  const { data, loadingEach, errorEach, fetchEachEvent } = useEachEvent();
-
-  useEffect(() => {
-    fetchEachEvent(eventType);
-  }, [eventType, fetchEachEvent]);
 
   const handleEventClick = (type) => {
     setEventType(type);
   };
   // **
 
-  const { donkiDataCtx, loading, error, fetchDashboardData } =
+  const { donkiDataCtx, loading, error, fetchDashboardData, fetchCmeRange } =
     useSpaceDashboard();
+  const cmeRange = useMemo(
+    () => getCmeRange(cmeRangeOffset),
+    [cmeRangeOffset]
+  );
 
   useEffect(() => {
     if (!donkiDataCtx) {
-      fetchDashboardData();
+      let cancelled = false;
+
+      const loadDashboard = async () => {
+        const cmes = await fetchCmeRange(cmeRange);
+
+        if (!cancelled) {
+          setCmeData(cmes || []);
+          setSelectedCme(cmes?.[0] || null);
+        }
+
+        if (cancelled) return;
+        await fetchDashboardData(true);
+      };
+
+      loadDashboard();
+
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [donkiDataCtx, fetchDashboardData]);
+  }, [cmeRange, donkiDataCtx, fetchCmeRange, fetchDashboardData]);
+
+  const handleCmeRangeChange = async (direction) => {
+    const nextOffset =
+      direction === "older"
+        ? cmeRangeOffset + 1
+        : Math.max(0, cmeRangeOffset - 1);
+    const nextRange = getCmeRange(nextOffset);
+
+    setCmeData([]);
+    setSelectedCme(null);
+    setSelectedRelated(null);
+
+    const nextCmes = (await fetchCmeRange(nextRange)) || [];
+
+    setCmeRangeOffset(nextOffset);
+    setCmeData(nextCmes);
+    setSelectedCme(nextCmes[0] || null);
+    setSelectedRelated(null);
+  };
 
   // When DONKI data changes, update local state
   useEffect(() => {
@@ -54,31 +107,30 @@ function NewsDashboard() {
 
   // Auto-select first CME when data loads
   useEffect(() => {
-    if (cmeData && cmeData.length > 0) {
+    if (cmeData && cmeData.length > 0 && !selectedCme) {
       setSelectedCme(cmeData[0]);
     }
-  }, [cmeData]);
+  }, [cmeData, selectedCme]);
 
   // Helper: get related CMEs
-  const getRelatedToCme = (cme) => {
+  const getRelatedToCme = useCallback((cme) => {
     const linkedIds = cme?.linkedEvents?.map((e) => e.activityID) || [];
-    // console.log("link ids", linkedIds);
     return {
       relatedFlr: flrData.filter((f) => linkedIds.includes(f.flrID)),
       relatedSep: sepData.filter((s) => linkedIds.includes(s.sepID)),
       relatedGst: gstData.filter((g) => linkedIds.includes(g.gstID)),
       relatedIps: ipsData.filter((s) => linkedIds.includes(s.activityID)),
     };
-  };
+  }, [flrData, gstData, ipsData, sepData]);
 
   useEffect(() => {
     if (selectedCme) {
       setSelectedRelated(getRelatedToCme(selectedCme));
     }
-  }, [selectedCme, flrData, sepData, gstData, ipsData]);
+  }, [getRelatedToCme, selectedCme]);
 
   // Helper: get independent Events - of flr, sep, gst, ips
-  const getIndependentEvents = () => {
+  const getIndependentEvents = useCallback(() => {
     const allLinkedIds = (cmeData ?? []).flatMap(
       (cme) => cme.linkedEvents?.map((e) => e.activityID) || []
     );
@@ -88,12 +140,22 @@ function NewsDashboard() {
       gst: gstData.filter((g) => !allLinkedIds.includes(g.gstID)),
       ips: ipsData.filter((s) => !allLinkedIds.includes(s.activityID)),
     };
-  };
+  }, [cmeData, flrData, gstData, ipsData, sepData]);
 
   const indieEvents = useMemo(
     () => getIndependentEvents(),
-    [cmeData, flrData, sepData, gstData, ipsData]
+    [getIndependentEvents]
   );
+  const separatedEventData = useMemo(() => {
+    const eventData = {
+      GST: gstData,
+      SEP: sepData,
+      IPS: ipsData,
+    };
+
+    return eventData[eventType] || [];
+  }, [eventType, gstData, ipsData, sepData]);
+  const separatedEventsLoading = loading && separatedEventData.length === 0;
 
   const eventInfo = {
     GST: {
@@ -117,110 +179,90 @@ function NewsDashboard() {
     <div className="newsDashboardPage">
       <div
         className={`donkiTopLine ${
-          loading || loadingEach ? "donkiTopLineActive" : ""
+          loading || separatedEventsLoading ? "donkiTopLineActive" : ""
         }`}
       />
 
-      {selectedCme && (
-        <DonkiCard
-          cme={selectedCme}
-          setSelectedCme={setSelectedCme}
-          cmeRelated={selectedRelated}
-          cmes={cmeData}
+      <DonkiCard
+        cme={selectedCme}
+        setSelectedCme={setSelectedCme}
+        cmeRelated={selectedRelated}
+        cmes={cmeData}
+        cmeRange={cmeRange}
+        cmeRangeOffset={cmeRangeOffset}
+        loadingCmeRange={loading}
+        onCmeRangeChange={handleCmeRangeChange}
+        indieEvents={indieEvents}
+      />
+
+      <div className="separatedDashboardCard">
+        <div className="dataBlocks">
+          <h6>Separated Events</h6>
+        </div>
+        <div
+          className={`donkiTopLine ${
+            separatedEventsLoading ? "donkiTopLineActive" : ""
+          }`}
         />
-      )}
+        <div className="eachEventContainer">
+          <div className="eachTagLine">
+            <div className="eachBtnsAndDes">
+              <div className="eachEBtns">
+                <button
+                  onClick={() => handleEventClick("GST")}
+                  className={`eEvtBtn ${
+                    eventType === "GST" ? "activeEachEvt" : ""
+                  }`}
+                >
+                  <div className="eventIconSlot iconTag">
+                    <DonkiEventIcon type="GST" />
+                    <span className="secSubTextii">GST</span>
+                  </div>
+                </button>
 
-      {loading && <div className="loadingLine donkiLoadingLine" />}
+                <button
+                  onClick={() => handleEventClick("SEP")}
+                  className={`eEvtBtn ${
+                    eventType === "SEP" ? "activeEachEvt" : ""
+                  }`}
+                >
+                  <div className="eventIconSlot iconTag">
+                    <DonkiEventIcon type="SEP" />
+                    <span className="secSubTextii">SEP</span>
+                  </div>
+                </button>
 
-      <div className="dashboardDonki">
-        <div className="indiesContainer">
-          <div className="dataBlocks">
-            <h6>
-              Indie Events from{" "}
-              <span>
-                {cmeData && cmeData?.[0]?.activityID
-                  ? new Date(
-                      cmeData[0].activityID.split("T")[0]
-                    ).toLocaleDateString("en-GB")
-                  : "N/A"}
-              </span>
-            </h6>
+                <button
+                  onClick={() => handleEventClick("IPS")}
+                  className={`eEvtBtn ${
+                    eventType === "IPS" ? "activeEachEvt" : ""
+                  }`}
+                >
+                  <div className="eventIconSlot iconTag">
+                    <DonkiEventIcon type="IPS" />
+                    <span className="secSubTextii">IPS</span>
+                  </div>
+                </button>
+              </div>
+              <div className="selectedEventCopy">
+                <div className="eventTitleCount">
+                  <h6>{eventInfo[eventType]?.title}</h6>
+                  <span className="eventCount">
+                    {separatedEventData.length}
+                  </span>
+                </div>
+                <p>{eventInfo[eventType]?.description}</p>
+              </div>
+            </div>
           </div>
 
-          {loading && <div className="loadingLine donkiLoadingLine" />}
-
-          <IndieFlrGis
-            flr={indieEvents.flr}
-            sep={indieEvents.sep}
-            gst={indieEvents.gst}
-            ips={indieEvents.ips}
+          <EachEvent
+            evt={separatedEventData}
+            load={separatedEventsLoading}
+            err={error}
+            evtType={eventType}
           />
         </div>
-      </div>
-
-      {loadingEach && <div className="loadingLine donkiLoadingLine" />}
-
-      <div className="dataBlocks">
-        <h6>Separated Events</h6>
-      </div>
-      <div className="eachEventContainer">
-        <div className="eachTagLine">
-          <div className="eachBtnsAndDes">
-            <div className="eachEBtns">
-              <button
-                onClick={() => handleEventClick("GST")}
-                className={`eEvtBtn ${
-                  eventType === "GST" ? "activeEachEvt" : ""
-                }`}
-              >
-                <div className="iconTag">
-                  <DonkiEventIcon type="GST" />
-                  <span className="secSubTextii">GST</span>
-                </div>
-              </button>
-
-              <button
-                onClick={() => handleEventClick("SEP")}
-                className={`eEvtBtn ${
-                  eventType === "SEP" ? "activeEachEvt" : ""
-                }`}
-              >
-                <div className="iconTag">
-                  <DonkiEventIcon type="SEP" />
-                  <span className="secSubTextii">SEP</span>
-                </div>
-              </button>
-
-              <button
-                onClick={() => handleEventClick("IPS")}
-                className={`eEvtBtn ${
-                  eventType === "IPS" ? "activeEachEvt" : ""
-                }`}
-              >
-                <div className="iconTag">
-                  <DonkiEventIcon type="IPS" />
-                  <span className="secSubTextii">IPS</span>
-                </div>
-              </button>
-            </div>
-            <div className="selectedEventCopy">
-              <div className="eventTitleCount">
-                <h6>{eventInfo[eventType]?.title}</h6>
-                <span className="eventCount">{data.length}</span>
-              </div>
-              <p>{eventInfo[eventType]?.description}</p>
-            </div>
-          </div>
-        </div>
-
-        {loadingEach && <div className="loadingLine donkiLoadingLine" />}
-
-        <EachEvent
-          evt={data}
-          load={loadingEach}
-          err={errorEach}
-          evtType={eventType}
-        />
       </div>
     </div>
   );

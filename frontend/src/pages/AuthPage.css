@@ -135,28 +135,56 @@
   margin: 0;
 }
 @media (max-width: 640px) {
+  .authPage {
+    align-items: flex-start;
+    min-height: calc(100vh - 96px);
+    padding: 0;
+  }
+
+  .authArcLine {
+    height: 100%;
+    min-width: 1200px;
+    top: 118px;
+    width: max(100vw, 1200px);
+  }
+
+  .authArcBase {
+    stroke-width: 0.14;
+  }
+
+  .authArcSegment {
+    filter: drop-shadow(0 0 4px rgba(0, 180, 160, 0.88));
+    stroke: url("#authArcSegmentGradient");
+    stroke-width: 0.22;
+  }
+
   .bothContainer {
-    min-height: 480px;
-    padding-inline: 20px;
+    justify-content: flex-start;
+    min-height: 460px;
+    padding: 32px 12px 0;
   }
 
   .wallContainer {
-    gap: 8px;
-    transform: translateY(-162px);
-    margin-bottom: 80px;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 10px;
+    margin-bottom: 0;
+    transform: none;
   }
 
   .continueLogo {
-    height: 36px;
+    height: clamp(38px, 11vw, 54px);
   }
 
   .wallContainer h2 {
-    font-size: 22px;
-    line-height: 30px;
+    font-size: clamp(26px, 7vw, 42px);
+    line-height: 1.05;
+    white-space: nowrap;
   }
 
   .authContainer {
-    transform: translateY(52px);
-    margin-bottom: 140px;
+    margin-bottom: 0;
+    margin-top: 300px;
+    transform: none;
   }
 }

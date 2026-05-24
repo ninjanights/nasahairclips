@@ -1,5 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { VideoFallbackThumb } from "../components/VideoFallbackThumb";
+import { getMediaThumbnail } from "../utils/mediaThumb";
 
 function Home({ apodPictureData }) {
   const navigate = useNavigate();
@@ -33,10 +35,14 @@ function Home({ apodPictureData }) {
             <h4 className="picName">{apodPictureData?.title}</h4>
             <span className="picBy">{apodPictureData?.by}</span>
             <div className="imgWrapper" style={{ width: "140px" }}>
-              {apodPictureData?.url ? (
-                <img src={apodPictureData?.url}></img>
+              {apodPictureData?.media_type === "video" &&
+              !getMediaThumbnail(apodPictureData) ? (
+                <VideoFallbackThumb />
+              ) : apodPictureData?.media_type === "other" ||
+                !getMediaThumbnail(apodPictureData) ? (
+                <VideoFallbackThumb type="unknown" />
               ) : (
-                <span className="unknownMedia">Unknown media type</span>
+                <img src={getMediaThumbnail(apodPictureData)}></img>
               )}
             </div>
             <span className="picBy">
@@ -72,7 +78,7 @@ function Home({ apodPictureData }) {
             </span>
           </div>
           <div className="sideB" onClick={() => navigate("/newsdashboard")}>
-            <img className="cardIcon" src="sunCalm.svg"></img>
+            <img className="cardIcon" src="/sunCalm.svg"></img>
           </div>
         </div>
     </div>

@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 
-const First_Apod_Date = new Date("1995-06-16");
+import { API_ROUTES } from "../constants/apiRoutes";
+import {
+  FIRST_APOD_DATE,
+  VIDEO_GALLERY_MAX_REQUESTS,
+  VIDEO_GALLERY_WINDOW_DAYS,
+} from "../constants/apod";
+
 const today = new Date();
 const videoGalleryCache = new Map();
 const windowSizeByDirection = {
-  backward: 45,
-  forward: 45,
+  backward: VIDEO_GALLERY_WINDOW_DAYS,
+  forward: VIDEO_GALLERY_WINDOW_DAYS,
 };
 
 function getRandomApodDate() {
-  const start = First_Apod_Date.getTime();
+  const start = FIRST_APOD_DATE.getTime();
   const end = today.getTime();
   const randomTime = start + Math.random() * (end - start);
   return new Date(randomTime);
@@ -23,8 +29,8 @@ function movePastRange(direction, startDate, endDate) {
   return nextDate;
 }
 
-function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
-  const cacheKey = `${apiKey}:${count}:${pickAt}`;
+function useFetchVideoOnly({ count = 11, pickAt, enabled = true }) {
+  const cacheKey = `${count}:${pickAt}`;
   const cached = videoGalleryCache.get(cacheKey);
   const [videos, setVideos] = useState(cached?.items || []);
   const [loading, setLoading] = useState(false);
@@ -32,7 +38,7 @@ function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
   const currentDateRef = useRef(cached?.currentDate || null);
 
   const fetchBatch = useCallback(async () => {
-    if (!enabled) return;
+    if (!enabled) return 0;
     setLoading(true);
     setError(null);
 
@@ -44,7 +50,7 @@ function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
       currentDate = currentDateRef.current || new Date(today);
       direction = "backward";
     } else if (pickAt === "oldest") {
-      currentDate = currentDateRef.current || new Date(First_Apod_Date);
+      currentDate = currentDateRef.current || new Date(FIRST_APOD_DATE);
       direction = "forward";
     } else {
       currentDate = currentDateRef.current || getRandomApodDate();
@@ -52,7 +58,10 @@ function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
     }
 
     let requestCount = 0;
-    while (videoArr.length < count && requestCount < 24) {
+    while (
+      videoArr.length < count &&
+      requestCount < VIDEO_GALLERY_MAX_REQUESTS
+    ) {
       requestCount += 1;
       let startDate;
       let endDate;
@@ -63,7 +72,7 @@ function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
         startDate.setDate(
           startDate.getDate() - windowSizeByDirection.backward
         );
-        if (startDate < First_Apod_Date) startDate = First_Apod_Date;
+        if (startDate < FIRST_APOD_DATE) startDate = FIRST_APOD_DATE;
       } else {
         startDate = new Date(currentDate);
         endDate = new Date(currentDate);
@@ -72,9 +81,8 @@ function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
       }
 
       try {
-        const res = await axios.get("https://api.nasa.gov/planetary/apod", {
+        const res = await axios.get(API_ROUTES.apodRange, {
           params: {
-            api_key: apiKey,
             start_date: startDate.toISOString().split("T")[0],
             end_date: endDate.toISOString().split("T")[0],
             thumbs: true,
@@ -116,7 +124,7 @@ function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
       }
 
       currentDate = movePastRange(direction, startDate, endDate);
-      if (currentDate < First_Apod_Date || currentDate > today) break;
+      if (currentDate < FIRST_APOD_DATE || currentDate > today) break;
     }
 
     currentDateRef.current = currentDate;
@@ -128,7 +136,8 @@ function useFetchVideoOnly({ count = 11, apiKey, pickAt, enabled = true }) {
       return prev;
     });
     setLoading(false);
-  }, [apiKey, count, enabled, pickAt, cacheKey]);
+    return videoArr.length;
+  }, [count, enabled, pickAt, cacheKey]);
 
   useEffect(() => {
     if (!enabled) return;

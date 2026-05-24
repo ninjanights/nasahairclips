@@ -1,11 +1,14 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import axios from "axios";
+import { useCallback, useMemo, useState } from "react";
 
-const SpaceDashboardContext = createContext();
+import { API_ROUTES } from "../constants/apiRoutes";
+import {
+  EMPTY_DONKI_DATA,
+  SpaceDashboardContext,
+} from "./dashboardContextValue";
 
 export function SpaceDashboardProvider({ children }) {
   const [donkiDataCtx, setDonkiDataCtx] = useState(null);
-  const [nasaTechDataCtx, setNasaTechDataCtx] = useState(null);
-  const [spaceXDataCtx, setSpaceXDataCtx] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -17,37 +20,59 @@ export function SpaceDashboardProvider({ children }) {
     setLoading(true);
     setError(null);
     try {
-      const r = await fetch("/api/newsdashboard");
-      const j = await r.json();
+      const { data } = await axios.get(API_ROUTES.newsDashboard);
 
-      setDonkiDataCtx(j.donki);
-      setNasaTechDataCtx(j.nasaNews);
-      setSpaceXDataCtx(j.spaceX);
-      return j.donki;
+      setDonkiDataCtx(data.donki);
+      return data.donki;
     } catch (err) {
-      setError(err.message);
-      return null;
+      setError(err.response?.data?.message || err.message);
+      setDonkiDataCtx(EMPTY_DONKI_DATA);
+      return EMPTY_DONKI_DATA;
     } finally {
       setLoading(false);
     }
   }, [donkiDataCtx, loading]);
 
+  const fetchCmeRange = useCallback(async ({ startDate, endDate }) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const { data } = await axios.get(API_ROUTES.cmeRange, {
+        params: {
+          startDate,
+          endDate,
+        },
+      });
+
+      setDonkiDataCtx((current) => ({
+        ...(current || {}),
+        cme: data.cme || [],
+      }));
+
+      return data.cme || [];
+    } catch (err) {
+      setError(err.response?.data?.message || err.message);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       donkiDataCtx,
-      nasaTechDataCtx,
-      spaceXDataCtx,
       loading,
       error,
       fetchDashboardData,
+      fetchCmeRange,
     }),
     [
       donkiDataCtx,
       error,
+      fetchCmeRange,
       fetchDashboardData,
       loading,
-      nasaTechDataCtx,
-      spaceXDataCtx,
     ]
   );
 
@@ -56,7 +81,4 @@ export function SpaceDashboardProvider({ children }) {
       {children}
     </SpaceDashboardContext.Provider>
   );
-}
-export function useSpaceDashboard() {
-  return useContext(SpaceDashboardContext);
 }

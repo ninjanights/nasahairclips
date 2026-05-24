@@ -1,11 +1,9 @@
 import express from "express";
-import { getEachEvent, getSpaceDashboardData } from "../controllers/newsController.js";
+import { getCmeRange, getSpaceDashboardData } from "../controllers/newsController.js";
 
 const router = express.Router();
 
-// Route to get news and facts
 router.get("/newsdashboard", getSpaceDashboardData);
-router.get("/newsdashboard/:event", getEachEvent)
-
+router.get("/newsdashboard/cme-range", getCmeRange);
 
 export default router;

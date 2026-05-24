@@ -3,6 +3,11 @@
 *::after {
   box-sizing: border-box;
 }
+html {
+  background-color: var(--color-bg);
+  min-height: 100vh;
+  min-height: 100%;
+}
 body {
   background-color: var(--color-bg);
   font-family: Arial, Helvetica, sans-serif;
@@ -13,11 +18,16 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
 }
 #root {
+  background-color: var(--color-bg);
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   width: min(100% - 48px, 1320px);
   margin-inline: auto;
   align-items: center;
@@ -242,9 +252,17 @@ body {
   justify-content: center;
   height: fit-content;
   flex-direction: column;
-
-  border-top: 1px solid var(--color-surface-3);
   padding-top: 8px;
+}
+.apodCard::before {
+  background-color: var(--color-surface-3);
+  content: "";
+  height: 1px;
+  inset-inline: 0;
+  position: absolute;
+  top: 0;
+  transform: scaleY(0.5);
+  transform-origin: top;
 }
 .nameId {
   display: flex;
@@ -362,16 +380,22 @@ body {
   gap: 12px;
   flex: 0 0 var(--apod-control-width);
   align-self: flex-start;
-  border-top: 1px solid var(--color-surface-3);
   padding-top: 8px;
+}
+.apodControl::before {
+  background-color: var(--color-surface-3);
+  content: "";
+  height: 1px;
+  inset-inline: 0;
+  position: absolute;
+  top: 0;
+  transform: scaleY(0.5);
+  transform-origin: top;
 }
 .apodSectionLoading .apodCard::before,
 .apodSectionLoading .apodControl::before {
-  content: "";
-  position: absolute;
-  top: 0;
   left: 0;
-  height: 1px;
+  inset-inline: auto;
   width: 34%;
   background-color: var(--color-loading-line);
   animation: loadingLineSlide 1.1s linear infinite;
@@ -659,7 +683,6 @@ body {
   }
   .eachImageInfo {
     font-size: 10px;
-    opacity: 1;
   }
 }
 
@@ -778,8 +801,25 @@ body {
   gap: 1px;
 }
 .holdingM {
-  border-block: 1px solid var(--color-surface-3);
+  position: relative;
   padding-block: 8px;
+}
+.holdingM::before,
+.holdingM::after {
+  background-color: var(--color-surface-3);
+  content: "";
+  height: 1px;
+  inset-inline: 0;
+  position: absolute;
+  transform: scaleY(0.5);
+}
+.holdingM::before {
+  top: 0;
+  transform-origin: top;
+}
+.holdingM::after {
+  bottom: 0;
+  transform-origin: bottom;
 }
 .yearBtnIcon {
   height: 20px;
@@ -819,13 +859,17 @@ body {
   gap: 8px;
 }
 .byDayAndSearchBtn {
-  border: 1px solid var(--color-surface-raised);
+  border: none;
+  box-shadow: inset 0 0 0 0.5px var(--color-surface-3);
   padding: 4px 8px;
   border-radius: 34px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
+}
+.byDayAndSearchBtn:focus-within {
+  box-shadow: inset 0 0 0 0.5px var(--color-surface-3);
 }
 .labelIdInput {
   font-weight: bold;
@@ -1172,13 +1216,41 @@ input::-webkit-inner-spin-button {
 .imageGallery {
   width: 100%;
   padding-block: 8px;
-  border-block: 1px solid var(--color-surface-3);
+  position: relative;
+}
+.imageGallery::before,
+.imageGallery::after {
+  background-color: var(--color-surface-3);
+  content: "";
+  height: 1px;
+  inset-inline: 0;
+  position: absolute;
+  transform: scaleY(0.5);
+}
+.imageGallery::before {
+  top: 0;
+  transform-origin: top;
+}
+.imageGallery::after {
+  bottom: 0;
+  transform-origin: bottom;
 }
 .videoGallery {
   border-top: none;
 }
+.videoGallery::before {
+  content: none;
+}
 .galleryLoadingLine {
   margin-bottom: 8px;
+}
+.galleryError {
+  color: var(--color-danger);
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding-inline: 4px;
 }
 .pickAtAndGalName {
   display: flex;
@@ -1511,7 +1583,15 @@ input::-webkit-inner-spin-button {
   justify-content: center;
   flex-direction: column;
   gap: 12px;
-  padding-top: 48px;
+  padding-block: 48px;
+  width: 100%;
+}
+.apodUnknownMediaThumb {
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  max-width: 420px;
+  overflow: hidden;
+  width: min(100%, 420px);
 }
 .titFType {
   display: flex;
@@ -1641,7 +1721,6 @@ input::-webkit-inner-spin-button {
   }
   .eachImageInfo {
     font-size: 11px;
-    opacity: 1;
   }
 
   .newsDashboardPage {
@@ -1662,6 +1741,12 @@ input::-webkit-inner-spin-button {
 }
 
 @media (max-width: 640px) {
+  :root[data-theme="light"],
+  :root[data-theme="light"] body,
+  :root[data-theme="light"] #root {
+    background-color: #ffffff;
+  }
+
   body {
     font-size: 12px;
   }

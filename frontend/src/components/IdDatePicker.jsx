@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Search } from "lucide-react";
 
+import { FIRST_APOD_DATE } from "../constants/apod";
+
 function IdDatePicker({ setDateParam, totalCount, setYear, setMonth, setDay }) {
-  const startDate = new Date("1995-06-16");
   const [dayNumber, setDayNumber] = useState("");
 
   const handleChange = (e) => {
@@ -18,8 +19,8 @@ function IdDatePicker({ setDateParam, totalCount, setYear, setMonth, setDay }) {
   };
 
   const handleSetDate = () => {
-    const targetDate = new Date(startDate);
-    targetDate.setDate(startDate.getDate() + (dayNumber - 1));
+    const targetDate = new Date(FIRST_APOD_DATE);
+    targetDate.setDate(FIRST_APOD_DATE.getDate() + (dayNumber - 1));
 
     const formatted = targetDate.toISOString().slice(0, 10);
     setDateParam(formatted);

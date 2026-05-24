@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { DatePicker } from "./DatePicker";
-import { IdDatePicker } from "./idDatePicker";
+import { IdDatePicker } from "./IdDatePicker";
 import { RecentlyViewed } from "./RecentlyViewed";
 import {
   ChevronLeft,
@@ -10,6 +10,11 @@ import {
   Maximize2,
   X,
 } from "lucide-react";
+import { VideoFallbackThumb } from "./VideoFallbackThumb";
+import {
+  getEmbeddableVideoUrl,
+  getVideoFileType,
+} from "../utils/mediaThumb";
 
 // full screen component
 function FullScr({ src, onClose, resolutionSeek, setResolutionSeek }) {
@@ -161,8 +166,6 @@ function ApodComponent({
   const [expanded, setExpanded] = useState(true);
   const isFirstApod = apodData?.id === 1;
 
-  console.log(apodData);
-
   const goPrev = () => {
     if (!apodData?.date) return;
     const current = new Date(apodData.date);
@@ -180,8 +183,6 @@ function ApodComponent({
     setDateParam(current.toISOString().split("T")[0]);
   };
 
-  // console.log(apodData?.date);
-
   // formatting year-month-day
   const handleSubmit = () => {
     if (year && month !== null && day) {
@@ -191,6 +192,10 @@ function ApodComponent({
       onSubmit(formattedDate);
     }
   };
+  const videoFileType =
+    apodData?.media_type === "video" ? getVideoFileType(apodData?.url) : "";
+  const embedVideoUrl =
+    apodData?.media_type === "video" ? getEmbeddableVideoUrl(apodData?.url) : "";
 
   return (
     apodData && (
@@ -222,19 +227,58 @@ function ApodComponent({
               />
             )}
 
-            {/* if apod is an video */}
-            {apodData.media_type === "video" && (
+            {/* if apod is a direct video file */}
+            {apodData.media_type === "video" && videoFileType && (
+              <video
+                className="apodPicture"
+                controls
+                playsInline
+                preload="metadata"
+                poster={apodData?.thumbnail_url || undefined}
+              >
+                <source src={apodData.url} type={videoFileType} />
+              </video>
+            )}
+
+            {/* if apod is an embeddable video */}
+            {apodData.media_type === "video" && !videoFileType && embedVideoUrl && (
               <iframe
-                src={apodData.url}
+                src={embedVideoUrl}
                 title={apodData.title}
                 width="100%"
                 height="100%"
-                allow="encrypted-media"
+                allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
               ></iframe>
             )}
+            {apodData.media_type === "video" &&
+              apodData?.url &&
+              !videoFileType &&
+              !embedVideoUrl && (
+                <div className="otherMedia">
+                  <div className="apodUnknownMediaThumb">
+                    <VideoFallbackThumb type="video" />
+                  </div>
+                  <p className="searchText">
+                    This video is hosted on a site that does not allow embedded
+                    playback here.
+                  </p>
+                  <a
+                    className="credit"
+                    href={apodData.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>Open video</span>
+                  </a>
+                </div>
+              )}
             {(apodData?.media_type === "other" || !apodData?.url) && (
               <div className="otherMedia">
+                <div className="apodUnknownMediaThumb">
+                  <VideoFallbackThumb type="unknown" />
+                </div>
                 <p className="searchText">
                   NASA didn't provide today's image/video link here. Click to
                   visit the official APOD site and view the Astronomy Picture of

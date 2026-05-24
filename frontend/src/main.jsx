@@ -9,6 +9,7 @@ import { SpaceDashboardProvider } from "./context/SpaceDashboardContext";
 
 const savedTheme = localStorage.getItem("theme") || "dark";
 document.documentElement.classList.toggle("dark", savedTheme === "dark");
+document.documentElement.dataset.theme = savedTheme;
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <SpaceDashboardProvider>

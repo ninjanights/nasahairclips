@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { getMediaThumbnail } from "../utils/mediaThumb";
 import { useInViewOnce } from "../hooks/useInViewOnce";
 
-function ImageGallery({ apiKey, getApodIdFromDate, onSubmit }) {
+function ImageGallery({ getApodIdFromDate, onSubmit }) {
   const [pickAt, setPickAt] = useState("latest");
   const [page, setPage] = useState(0);
   const count = 10;
@@ -12,7 +12,6 @@ function ImageGallery({ apiKey, getApodIdFromDate, onSubmit }) {
 
   const { images, loading, error, fetchMore } = useFetchImgOnly({
     count,
-    apiKey,
     pickAt,
     enabled: hasEnteredView,
   });
@@ -29,13 +28,13 @@ function ImageGallery({ apiKey, getApodIdFromDate, onSubmit }) {
     if (loading || !canGoNext) return;
 
     const nextPage = page + 1;
+    const neededItems = (nextPage + 1) * count;
     if (images.length < (nextPage + 1) * count) {
-      await fetchMore();
+      const fetchedCount = await fetchMore();
+      if (!fetchedCount && images.length < neededItems) return;
     }
     setPage(nextPage);
   };
-
-  if (error) return <span>{error.message}</span>;
 
   return (
     <div className="galleryContainer" ref={ref}>
@@ -90,6 +89,7 @@ function ImageGallery({ apiKey, getApodIdFromDate, onSubmit }) {
           </div>
         </div>
         {loading && <div className="loadingLine galleryLoadingLine" />}
+        {error && <span className="galleryError">{error.message}</span>}
 
         <div className="imagesSec">
           {visibleImages &&

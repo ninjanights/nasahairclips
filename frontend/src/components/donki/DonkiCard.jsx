@@ -3,12 +3,15 @@ import {
   Activity,
   Clock,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Crosshair,
   Flame,
   Gauge,
   Magnet,
   MapPin,
+  PlugZap,
   Radar,
   RadioTower,
   Sun,
@@ -17,6 +20,7 @@ import {
 } from "lucide-react";
 import "./cme.css";
 import SunMap from "../SunMap";
+import { CME_RANGE_DAYS } from "../../constants/dashboard.js";
 
 function DonkiEventIcon({ type }) {
   const Icon =
@@ -45,6 +49,18 @@ function formatShortDateTime(value) {
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
+  });
+}
+
+function formatRangeDate(value) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "N/A";
+
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   });
 }
 
@@ -93,7 +109,9 @@ function RelatedEventCard({ event }) {
     <div className="rFlr relatedEventCard">
       <div className="separatedEventHead">
         <div className="separatedEventTitle">
-          <DonkiEventIcon type={event.type} />
+          <span className="eventIconSlot">
+            <DonkiEventIcon type={event.type} />
+          </span>
           <div>
             <h6 className="separatedEventName">
               {event.type} {event.eventNo}
@@ -108,7 +126,9 @@ function RelatedEventCard({ event }) {
       </div>
 
       <div className="separatedWhen">
-        <Clock className="cmeFactIcon" />
+        <span className="eventIconSlot">
+          <Clock className="cmeFactIcon" />
+        </span>
         <span>{event.date}</span>
         <strong>{event.time}</strong>
       </div>
@@ -119,7 +139,9 @@ function RelatedEventCard({ event }) {
 
           return (
             <div className="separatedFact" key={fact.label}>
-              <FactIcon className="cmeFactIcon" />
+              <span className="eventIconSlot">
+                <FactIcon className="cmeFactIcon" />
+              </span>
               <span className="pKey">{fact.label}</span>
               <span className="pVal">{fact.value}</span>
             </div>
@@ -133,7 +155,9 @@ function RelatedEventCard({ event }) {
 function CmeFact({ icon: Icon, label, value, subValue }) {
   return (
     <div className="cmeFact">
-      <Icon className="cmeFactIcon" />
+      <span className="cmeHeaderIconSlot">
+        <Icon className="cmeFactIcon" />
+      </span>
       <div className="cmeFactText">
         <span className="boxText">{label}</span>
         <strong>{value || "N/A"}</strong>
@@ -143,15 +167,35 @@ function CmeFact({ icon: Icon, label, value, subValue }) {
   );
 }
 
-function EachEvent({ evt, load, err, evtType }) {
-  console.log("evetn", evt);
+function AnimatedProgressFill({ value }) {
+  const target = Math.min(100, Math.max(0, Number(value) || 0));
+  const [displayWidth, setDisplayWidth] = useState(0);
 
+  useEffect(() => {
+    setDisplayWidth(0);
+    const frameId = requestAnimationFrame(() => {
+      setDisplayWidth(target);
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [target]);
+
+  return (
+    <div
+      className="progressFill"
+      style={{ width: `${displayWidth}%` }}
+    ></div>
+  );
+}
+
+function EachEvent({ evt, load, err, evtType }) {
   if (load) return;
-  if (err) return <p style={{ color: "red" }}>{err}</p>;
   if (!evt || evt.length === 0)
     return (
       <p style={{ color: "var(--color-text-muted)" }}>
-        Theres no {evtType} in last 30 days.
+        {err
+          ? `${evtType} data is temporarily unavailable.`
+          : `There are no ${evtType} events in the last ${CME_RANGE_DAYS} days.`}
       </p>
     );
 
@@ -248,7 +292,9 @@ function EachEvent({ evt, load, err, evtType }) {
             <div key={item.id} className="eachEvtCard separatedEventCard">
               <div className="separatedEventHead">
                 <div className="separatedEventTitle">
-                  <DonkiEventIcon type={evtType} />
+                  <span className="eventIconSlot">
+                    <DonkiEventIcon type={evtType} />
+                  </span>
                   <div>
                     <h6 className="separatedEventName">
                       {item.typeLabel} {item.eventNo}
@@ -263,7 +309,9 @@ function EachEvent({ evt, load, err, evtType }) {
               </div>
 
               <div className="separatedWhen">
-                <Clock className="cmeFactIcon" />
+                <span className="eventIconSlot">
+                  <Clock className="cmeFactIcon" />
+                </span>
                 <span>{item.date}</span>
                 <strong>{item.time}</strong>
               </div>
@@ -274,7 +322,9 @@ function EachEvent({ evt, load, err, evtType }) {
 
                   return (
                     <div className="separatedFact" key={fact.label}>
-                      <FactIcon className="cmeFactIcon" />
+                      <span className="eventIconSlot">
+                        <FactIcon className="cmeFactIcon" />
+                      </span>
                       <span className="pKey">{fact.label}</span>
                       <span className="pVal">{fact.value}</span>
                     </div>
@@ -296,7 +346,7 @@ function IndieSection({ type, title, description, events, open, onToggle }) {
     <div className="flrSec indieEventGroup">
       <button className="tBtnAndDes indieEventToggle" onClick={onToggle}>
         <div className="countAndSeek indieEventIntro">
-          <div className="iconTag">
+          <div className="eventIconSlot iconTag">
             <DonkiEventIcon type={type} />
             <span className="secSubTextii">{type}</span>
           </div>
@@ -333,7 +383,9 @@ function IndieEventCard({ event }) {
     <div className="rFlrs indieEventCard">
       <div className="separatedEventHead">
         <div className="separatedEventTitle">
-          <DonkiEventIcon type={event.type} />
+          <span className="eventIconSlot">
+            <DonkiEventIcon type={event.type} />
+          </span>
           <div>
             <h6 className="separatedEventName">
               {event.type} {event.eventNo}
@@ -348,7 +400,9 @@ function IndieEventCard({ event }) {
       </div>
 
       <div className="separatedWhen">
-        <Clock className="cmeFactIcon" />
+        <span className="eventIconSlot">
+          <Clock className="cmeFactIcon" />
+        </span>
         <span>{event.date}</span>
         <strong>{event.time}</strong>
       </div>
@@ -359,7 +413,9 @@ function IndieEventCard({ event }) {
 
           return (
             <div className="separatedFact" key={fact.label}>
-              <FactIcon className="cmeFactIcon" />
+              <span className="eventIconSlot">
+                <FactIcon className="cmeFactIcon" />
+              </span>
               <span className="pKey">{fact.label}</span>
               <span className="pVal">{fact.value}</span>
             </div>
@@ -514,16 +570,34 @@ function CmeList({ cme, isSelected, onSelect }) {
   );
 }
 
-function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
-  // console.log("rolllllls", cmes);
+function DonkiCard({
+  cme,
+  cmeRelated,
+  cmes = [],
+  setSelectedCme,
+  cmeRange,
+  cmeRangeOffset = 0,
+  loadingCmeRange = false,
+  onCmeRangeChange,
+  indieEvents,
+}) {
   const [showNotes, setShowNotes] = useState(false);
   const [cmePage, setCmePage] = useState(0);
+  const hasCme = Boolean(cme);
+  const cmePending = loadingCmeRange && !hasCme;
+  const cmeAnalysis = cme?.cmeAnalyses?.[0] || {};
   const cmesPerPage = 5;
   const cmePageCount = Math.max(1, Math.ceil(cmes.length / cmesPerPage));
   const pagedCmes = cmes.slice(
     cmePage * cmesPerPage,
     (cmePage + 1) * cmesPerPage
   );
+
+  useEffect(() => {
+    if (cmePage > cmePageCount - 1) {
+      setCmePage(0);
+    }
+  }, [cmePage, cmePageCount]);
 
   const FLR = cmeRelated?.relatedFlr?.map((f) => ({
     id: f.flrID,
@@ -555,18 +629,24 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
     instruments: i.instruments,
   }));
 
-  const readableStart = formatShortDateTime(cme.startTime);
-  const cmeNumber = cme.activityID?.split("-CME-")[1] || "001";
-  const cmeSpeed = cme.cmeAnalyses[0].speed;
+  const readableStart = hasCme
+    ? formatShortDateTime(cme.startTime)
+    : cmePending
+    ? "Loading"
+    : "N/A";
+  const cmeNumber = cme?.activityID?.split("-CME-")[1];
+  const cmeSpeed = cmeAnalysis.speed ?? "N/A";
   const cmeSpeedColor =
-    cmeSpeed < 400
+    cmeSpeed === "N/A"
+      ? "var(--color-text-dim)"
+      : cmeSpeed < 400
       ? "var(--color-accent)"
       : cmeSpeed <= 800
       ? "#b7892d"
       : "#d94b4b";
-  const sourceLocation = cme.sourceLocation || "Not provided";
+  const sourceLocation = cme?.sourceLocation || "Not provided";
   const activeRegion =
-    cme.activeRegionNum !== null ? `AR ${cme.activeRegionNum}` : "No active region";
+    cme?.activeRegionNum != null ? `AR ${cme.activeRegionNum}` : "No active region";
 
   const typeMap = {
     C: "Common",
@@ -576,6 +656,13 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
 
   // eta Earth
   function etaEarth(startTime, speedKMS) {
+    if (!startTime || !speedKMS) {
+      return {
+        percentageComplete: "0.00",
+        arrivalTime: cmePending ? "Loading" : "N/A",
+      };
+    }
+
     const earthSunD = 149597870;
     const totalTimeInSec = earthSunD / speedKMS;
     const start = new Date(startTime).getTime();
@@ -598,8 +685,8 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
     };
   }
   const { percentageComplete, arrivalTime } = etaEarth(
-    cme.startTime,
-    cme.cmeAnalyses[0]?.speed
+    cme?.startTime,
+    cmeAnalysis.speed
   );
   const relatedCards = [
     ...(FLR || []).map((f) => ({
@@ -686,6 +773,40 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
       <div className="dashContainer">
         <div className="cmeAndRelatedHolder">
           <div className="sunHolder">
+            <div className="cmeRangeCard">
+              <div className="cmeRangeCopy">
+                <span className="secText">Past {CME_RANGE_DAYS} days</span>
+                <strong>
+                  {formatRangeDate(cmeRange?.startDate)} -{" "}
+                  {formatRangeDate(cmeRange?.endDate)}
+                </strong>
+                {cmeRangeOffset === 0 && (
+                  <span className="secSubTextii">
+                    Latest {CME_RANGE_DAYS} days
+                  </span>
+                )}
+              </div>
+
+              <div className="cmeRangeBtns">
+                <button
+                  className="galleryPageBtn"
+                  onClick={() => onCmeRangeChange?.("older")}
+                  disabled={loadingCmeRange}
+                  aria-label={`Fetch previous ${CME_RANGE_DAYS} days of CME data`}
+                >
+                  <ChevronLeft className="galleryPageIcon" />
+                </button>
+                <button
+                  className="galleryPageBtn"
+                  onClick={() => onCmeRangeChange?.("newer")}
+                  disabled={loadingCmeRange || cmeRangeOffset === 0}
+                  aria-label={`Fetch next ${CME_RANGE_DAYS} days of CME data`}
+                >
+                  <ChevronRight className="galleryPageIcon" />
+                </button>
+              </div>
+            </div>
+
             <SunMap
               cmes={cmes}
               setSelectedCme={setSelectedCme}
@@ -734,11 +855,11 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
             </div>
           </div>
 
-          <div className="eachCmeCard" key={cme.activityID}>
+          <div className="eachCmeCard" key={cme?.activityID || "cme-loading"}>
             {/* time and date */}
             <div className="headings">
               <div className="evtNameId">
-                <div className="iconTag">
+                <div className="cmeHeaderIconSlot iconTag">
                   <DonkiEventIcon type="CME" />
                   <span className="secSubTextii">CME</span>
                 </div>
@@ -746,7 +867,11 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
                 <div className="cmeHeaderText">
                   <h6 className="dId">Coronal Mass Ejection</h6>
                   <span className="smallSpan">
-                    {readableStart} · Event {cmeNumber}
+                    {hasCme
+                      ? `${readableStart} · Event ${cmeNumber}`
+                      : cmePending
+                      ? "Loading"
+                      : "No CME selected"}
                   </span>
                 </div>
               </div>
@@ -760,7 +885,9 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
             {/* earth travel time */}
             <div className="etaEarth">
               <div className="etaHead">
-                <Radar className="cmeFactIcon" />
+                <span className="cmeHeaderIconSlot">
+                  <Radar className="cmeFactIcon" />
+                </span>
                 <h6 className="boxText">Travel time to Earth</h6>
               </div>
 
@@ -773,10 +900,7 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
                 </p>
               </div>
               <div className="progressBar">
-                <div
-                  className="progressFill"
-                  style={{ width: `${percentageComplete}%` }}
-                ></div>
+                <AnimatedProgressFill value={percentageComplete} />
               </div>
             </div>
 
@@ -792,49 +916,65 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
                 <CmeFact
                   icon={Gauge}
                   label="Speed"
-                  value={`${cme.cmeAnalyses[0].speed} Km/s`}
+                  value={
+                    cmeAnalysis.speed
+                      ? `${cmeAnalysis.speed} Km/s`
+                      : cmePending
+                      ? "Loading"
+                      : "N/A"
+                  }
                 />
                 <CmeFact
                   icon={Crosshair}
                   label="Spread"
-                  value={`${cme.cmeAnalyses[0].halfAngle}°`}
-                  subValue={typeMap[cme.cmeAnalyses[0].type]}
+                  value={
+                    cmeAnalysis.halfAngle != null
+                      ? `${cmeAnalysis.halfAngle}°`
+                      : cmePending
+                      ? "Loading"
+                      : "N/A"
+                  }
+                  subValue={typeMap[cmeAnalysis.type]}
                 />
               </div>
 
               <div className="analysisBox">
                 <div className="analysisHead">
-                  <Crosshair className="cmeFactIcon" />
+                  <span className="cmeHeaderIconSlot">
+                    <Crosshair className="cmeFactIcon" />
+                  </span>
                   <h4 className="boxText">Analysis</h4>
                 </div>
                 <div className="analysisFacts">
                   <span>
                     <small>Lat</small>
                     <strong>
-                      {cme.cmeAnalyses[0].latitude !== null
-                        ? `${cme.cmeAnalyses[0].latitude}°`
+                      {cmeAnalysis.latitude != null
+                        ? `${cmeAnalysis.latitude}°`
                         : "N/A"}
                     </strong>
                   </span>
                   <span>
                     <small>Lon</small>
                     <strong>
-                      {cme.cmeAnalyses[0].longitude !== null
-                        ? `${cme.cmeAnalyses[0].longitude}°`
+                      {cmeAnalysis.longitude != null
+                        ? `${cmeAnalysis.longitude}°`
                         : "N/A"}
                     </strong>
                   </span>
                   <span>
                     <small>Best fit</small>
                     <strong>
-                      {cme.cmeAnalyses[0].isMostAccurate === true
+                      {cmeAnalysis.isMostAccurate === true
                         ? "Yes"
-                        : "No"}
+                        : hasCme
+                        ? "No"
+                        : "N/A"}
                     </strong>
                   </span>
                   <span>
                     <small>Level</small>
-                    <strong>{cme.cmeAnalyses[0].levelOfData}</strong>
+                    <strong>{cmeAnalysis.levelOfData || "N/A"}</strong>
                   </span>
                 </div>
               </div>
@@ -842,15 +982,23 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
 
             <div className="observingInstruments">
               <div className="instTitle">
-                <Telescope className="cmeFactIcon" />
+                <span className="cmeHeaderIconSlot">
+                  <Telescope className="cmeFactIcon" />
+                </span>
                 <h6 className="instHead">Observing Instruments</h6>
               </div>
               <div className="instHolder">
-                {cme.instruments.map((ins, i) => (
-                  <span className="eachInst" key={i}>
-                    {ins.displayName}
+                {cme?.instruments?.length ? (
+                  cme.instruments.map((ins, i) => (
+                    <span className="eachInst" key={i}>
+                      {ins.displayName}
+                    </span>
+                  ))
+                ) : (
+                  <span className="eachInst">
+                    {cmePending ? "Loading" : "N/A"}
                   </span>
-                ))}
+                )}
               </div>
             </div>
 
@@ -872,11 +1020,19 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
                 <div className="readAna">
                   <div className="readN">
                     <h6 className="noteHead">Event Notes</h6>
-                    <span>{cme.note}</span>
+                    <span>
+                      {cme?.note ||
+                        (cmePending ? "Loading CME notes." : "No CME notes.")}
+                    </span>
                   </div>
                   <div className="readN">
                     <h6 className="noteHead">Analytics</h6>
-                    <span>{cme.cmeAnalyses[0]?.note}</span>
+                    <span>
+                      {cmeAnalysis.note ||
+                        (cmePending
+                          ? "Loading CME analytics."
+                          : "No CME analytics.")}
+                    </span>
                   </div>
                 </div>
               )}
@@ -902,10 +1058,35 @@ function DonkiCard({ cme, cmeRelated, cmes, setSelectedCme }) {
           </div>
         ) : (
           <div className="noLinkedEvents">
-            <Activity className="cmeFactIcon" />
-            <span>No linked events for this CME.</span>
+            <PlugZap className="cmeFactIcon" />
+            <span>
+              {hasCme
+                ? "No linked events for this CME."
+                : cmePending
+                ? "Linked events will load with the selected CME."
+                : "No CME selected."}
+            </span>
           </div>
         )}
+
+        <div className="indiesContainer cmeIndiesContainer">
+          <div className="dataBlocks">
+            <h6>
+              Indie Events from{" "}
+              <span>
+                {formatRangeDate(cmeRange?.startDate)} -{" "}
+                {formatRangeDate(cmeRange?.endDate)}
+              </span>
+            </h6>
+          </div>
+
+          <IndieFlrGis
+            flr={indieEvents?.flr || []}
+            sep={indieEvents?.sep || []}
+            gst={indieEvents?.gst || []}
+            ips={indieEvents?.ips || []}
+          />
+        </div>
       </div>
     </div>
   );

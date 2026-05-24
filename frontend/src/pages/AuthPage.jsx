@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./AuthPage.css";
 
 function AuthPage() {
-  const [arcGlowPoint, setArcGlowPoint] = useState({ x: 50, y: 38 });
+  const [arcGlowPoint, setArcGlowPoint] = useState({ x: 50, y: 10 });
 
   const authArcPath = "M -2 38 Q 50 -18 102 38";
 
@@ -36,7 +36,7 @@ function AuthPage() {
             gradientUnits="userSpaceOnUse"
           >
             <stop offset="0%" stopColor="transparent" />
-            <stop offset="50%" stopColor="var(--color-auth-arc-glow-core)" />
+            <stop offset="50%" stopColor="#00dcc0" />
             <stop offset="100%" stopColor="transparent" />
           </linearGradient>
         </defs>

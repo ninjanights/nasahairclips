@@ -5,8 +5,6 @@ import { ImageGallery } from "../components/ImageGallery";
 import { VideoGallery } from "../components/VideoGallery";
 import { useRecentPictures } from "../hooks/useRecentPictures";
 
-const apikey = "O4Mt4YJux79o8Yqqk0V1UjsBQmnDa8ap7ExxMx9q";
-
 function Apod({
   handleDateSubmit,
   apodData,
@@ -83,12 +81,10 @@ function Apod({
         />
       )}
       <ImageGallery
-        apiKey={apikey}
         getApodIdFromDate={getApodIdFromDate}
         onSubmit={handleDateSubmit}
       />
       <VideoGallery
-        apiKey={apikey}
         getApodIdFromDate={getApodIdFromDate}
         onSubmit={handleDateSubmit}
       />

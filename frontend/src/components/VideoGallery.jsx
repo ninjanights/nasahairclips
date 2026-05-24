@@ -10,7 +10,7 @@ import { useFetchVideoOnly } from "../hooks/useFetchVideoOnly";
 import { getMediaThumbnail } from "../utils/mediaThumb";
 import { useInViewOnce } from "../hooks/useInViewOnce";
 
-function VideoGallery({ apiKey, getApodIdFromDate, onSubmit }) {
+function VideoGallery({ getApodIdFromDate, onSubmit }) {
   const [pickAt, setPickAt] = useState("latest");
   const [page, setPage] = useState(0);
   const count = 5;
@@ -18,7 +18,6 @@ function VideoGallery({ apiKey, getApodIdFromDate, onSubmit }) {
 
   const { videos, loading, error, fetchMore } = useFetchVideoOnly({
     count,
-    apiKey,
     pickAt,
     enabled: hasEnteredView,
   });
@@ -35,13 +34,13 @@ function VideoGallery({ apiKey, getApodIdFromDate, onSubmit }) {
     if (loading || !canGoNext) return;
 
     const nextPage = page + 1;
+    const neededItems = (nextPage + 1) * count;
     if (videos.length < (nextPage + 1) * count) {
-      await fetchMore();
+      const fetchedCount = await fetchMore();
+      if (!fetchedCount && videos.length < neededItems) return;
     }
     setPage(nextPage);
   };
-
-  if (error) return <span>{error.message}</span>;
 
   return (
     <div className="galleryContainer" ref={ref}>
@@ -96,6 +95,7 @@ function VideoGallery({ apiKey, getApodIdFromDate, onSubmit }) {
           </div>
         </div>
         {loading && <div className="loadingLine galleryLoadingLine" />}
+        {error && <span className="galleryError">{error.message}</span>}
 
         <div className="videosSec">
           {visibleVideos.map((item) => {

@@ -3,17 +3,18 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  :root,
+  :root[data-theme="light"] {
     color-scheme: light;
-    --color-bg: hsl(0, 0%, 94%);
-    --color-surface-1: hsl(0, 0%, 90%);
-    --color-surface-2: hsl(0, 0%, 86%);
-    --color-surface-3: hsl(0, 0%, 82%);
-    --color-surface-hover: hsl(0, 0%, 78%);
-    --color-surface-raised: hsl(0, 0%, 74%);
-    --color-border-soft: hsl(0, 0%, 78%);
-    --color-border: hsl(0, 0%, 70%);
-    --color-border-strong: hsl(0, 0%, 60%);
+    --color-bg: #ffffff;
+    --color-surface-1: hsl(0, 0%, 97%);
+    --color-surface-2: hsl(0, 0%, 94%);
+    --color-surface-3: hsl(0, 0%, 88%);
+    --color-surface-hover: hsl(0, 0%, 91%);
+    --color-surface-raised: hsl(0, 0%, 84%);
+    --color-border-soft: hsl(0, 0%, 88%);
+    --color-border: hsl(0, 0%, 78%);
+    --color-border-strong: hsl(0, 0%, 64%);
     --color-text: hsl(0, 0%, 24%);
     --color-text-soft: hsl(0, 0%, 34%);
     --color-text-muted: hsl(0, 0%, 44%);
@@ -31,11 +32,12 @@
     --color-danger-muted: hsl(0, 100%, 28%);
     --color-success: forestgreen;
     --color-spinner-base: hsl(0, 0%, 88%);
-    --color-overlay: rgba(255, 255, 255, 0.58);
+    --color-overlay: rgba(0, 0, 0, 0.5);
     --shadow-menu: 0 6px 20px rgba(0, 0, 0, 0.16);
   }
 
-  .dark {
+  .dark,
+  :root[data-theme="dark"] {
     color-scheme: dark;
     --color-bg: hsl(0, 0%, 8%);
     --color-surface-1: hsl(0, 0%, 10%);

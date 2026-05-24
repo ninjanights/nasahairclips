@@ -77,6 +77,9 @@ export default function SunMap({ cmes, selectedCme, setSelectedCme }) {
         setMinSpeed(Math.min(...speeds));
         setMaxSpeed(Math.max(...speeds));
       }
+    } else {
+      setMinSpeed(null);
+      setMaxSpeed(null);
     }
   }, [cme]);
 
@@ -94,7 +97,7 @@ export default function SunMap({ cmes, selectedCme, setSelectedCme }) {
     }
     updateRadius();
     window.addEventListener("resize", updateRadius);
-    return window.removeEventListener("resize", updateRadius);
+    return () => window.removeEventListener("resize", updateRadius);
   }, []);
 
   const step = 30;
@@ -180,9 +183,8 @@ export default function SunMap({ cmes, selectedCme, setSelectedCme }) {
           const y = -radius * Math.sin(rad); // spherical projection
           const x = radius * Math.cos(rad);
           return (
-            <>
+            <g key={`lat-${lat}`}>
               <line
-                key={`lat-${lat}`}
                 x1={-x}
                 y1={y}
                 x2={x}
@@ -197,7 +199,7 @@ export default function SunMap({ cmes, selectedCme, setSelectedCme }) {
               >
                 {lat}°
               </text>
-            </>
+            </g>
           );
         })}
 
@@ -259,8 +261,13 @@ export default function SunMap({ cmes, selectedCme, setSelectedCme }) {
             const labelFill = isSelected ? "var(--color-bg)" : "black";
 
             return (
-              <g key={i}>
+              <g
+                className="cmePinGroup"
+                key={p.cmeId}
+                style={{ "--pin-delay": `${i * 80}ms` }}
+              >
                 <circle
+                  className="cmePinCore"
                   cx={x}
                   cy={y}
                   r={r}
@@ -270,6 +277,7 @@ export default function SunMap({ cmes, selectedCme, setSelectedCme }) {
                 ></circle>
 
                 <circle
+                  className="cmePinRing"
                   cx={x}
                   cy={y}
                   r={r + 1}
@@ -282,9 +290,6 @@ export default function SunMap({ cmes, selectedCme, setSelectedCme }) {
                   transform={`rotate(-90 ${x} ${y})`}
                   vectorEffect="non-scaling-stroke"
                   pointerEvents="none"
-                  style={{
-                    transition: "stroke-dashoffset 1s ease-out",
-                  }}
                 />
 
                 <text

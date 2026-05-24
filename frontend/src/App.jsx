@@ -22,8 +22,11 @@ function App() {
   const [apodPictureData, setApodPictureData] = useState({
     by: "",
     url: "",
+    thumbnail_url: "",
+    fullUrl: "",
     title: "",
     date: "",
+    media_type: "",
   });
   const [resolutionSeek, setResolutionSeek] = useState("low");
   const [dateParam, setDateParam] = useState(
@@ -36,6 +39,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.dataset.theme = theme;
     localStorage.setItem("theme", theme);
   }, [theme]);
 
@@ -54,8 +58,11 @@ function App() {
       setApodPictureData({
         by: apodby,
         url: apodurl,
+        thumbnail_url: apodData?.thumbnail_url,
+        fullUrl: apodData?.fullUrl,
         title: apodtitle,
         date: date,
+        media_type: apodData?.media_type,
       });
     }
   }, [apodData]);

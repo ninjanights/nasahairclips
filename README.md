@@ -1,40 +1,130 @@
 Nasa Hair Clips - Objects from NASA
 
-The NASA Space Data Explorer brings together real-time space weather, APOD imagery, cosmic events, and an interactive storm-tracking globe.
-Users can browse NASA imagery and space weather events without creating an account.
+The NASA Space Data Explorer brings together APOD imagery, DONKI space weather events, and an interactive CME tracking globe.
 
-# Features
+## Features
 
-· Astronomy Picture of the Day - View NASA’s daily cosmic photo with details.
-· Space Weather Dashboard: GST, SEP, IPS, solar storms — all in one place.
-· Interactive Globe: Visualizes active storms and their intensity in real time.
+- Astronomy Picture of the Day gallery with image, video, and unknown-media handling.
+- Space Weather Dashboard for CME, FLR, GST, SEP, and IPS events.
+- Backend-proxied NASA API access so API keys are never exposed in the frontend.
+- Cached DONKI requests to reduce NASA rate-limit pressure.
 
-# Tech Stack
+## Tech Stack
 
-Frontend: React, Context API
-Backend: Node.js, Express
-API Sources: NASA APIs
+- Frontend: React, Vite, Context API, Axios
+- Backend: Node.js, Express, Axios
+- Data source: NASA Open APIs
 
-1. Run locally
-   git clone https://github.com/ninjanights/nasahairclips.git
-   cd nasahairclips
+## Local Setup
 
-2. Install dependencies
-   Frontend
-   cd frontend
-   npm install
+1. Install dependencies:
 
-   Backend
-   cd backend
-   npm install
+```bash
+cd frontend
+npm install
 
-3. Add environment variables
-   Create .env inside backend:
-   NASA_API_KEY=your_key
+cd ../backend
+npm install
+```
 
-4. Start the app
-   Frontend
-   npm run dev
+2. Create backend environment file:
 
-   Backend
-   npm start
+```bash
+cd backend
+cp .env.example .env
+```
+
+Required backend env:
+
+```bash
+NODE_ENV=development
+PORT=8000
+NASA_API_KEY=your_key
+CORS_ORIGIN=http://localhost:5173
+```
+
+3. Optional frontend env:
+
+```bash
+cd frontend
+cp .env.example .env
+```
+
+4. Run locally:
+
+```bash
+cd backend
+npm run dev
+```
+
+```bash
+cd frontend
+npm run dev
+```
+
+## Production
+
+Frontend:
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+Backend:
+
+```bash
+cd backend
+npm ci --omit=dev
+npm start
+```
+
+Set production env values on the host:
+
+```bash
+NODE_ENV=production
+PORT=8000
+NASA_API_KEY=your_real_nasa_key
+CORS_ORIGIN=https://your-frontend-domain.com
+```
+
+Health check:
+
+```bash
+GET /api/health
+```
+
+## Docker
+
+Create `backend/.env` first:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+For local Docker Compose, keep:
+
+```bash
+NASA_API_KEY=your_real_nasa_key
+```
+
+Then run:
+
+```bash
+docker compose up --build
+```
+
+Open:
+
+```bash
+http://localhost:8080
+```
+
+The frontend container serves the Vite build with Nginx and proxies `/api` to the backend container. The backend is also exposed on:
+
+```bash
+http://localhost:8000/api/health
+```
+
+For deployed Docker environments, change `CORS_ORIGIN` in `compose.yaml` or override it with your real frontend origin.

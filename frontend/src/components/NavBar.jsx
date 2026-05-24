@@ -1,6 +1,6 @@
 import { Link, useLocation, NavLink } from "react-router-dom";
 import { FileText, Moon, Sun } from "lucide-react";
-import { useSpaceDashboard } from "../context/SpaceDashboardContext";
+import { useSpaceDashboard } from "../context/useSpaceDashboard";
 
 function NavBar({ theme, setTheme }) {
   const location = useLocation();
