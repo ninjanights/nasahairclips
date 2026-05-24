@@ -11,7 +11,7 @@ import {
   Gauge,
   Magnet,
   MapPin,
-  PlugZap,
+  Plug,
   Radar,
   RadioTower,
   Sun,
@@ -1044,7 +1044,7 @@ function DonkiCard({
         {relatedCards.length > 0 ? (
           <div className="relatedAndNotes">
             <div className="relatedSectionHead">
-              <Activity className="cmeFactIcon" />
+              <Plug className="cmeFactIcon" />
               <h6 className="boxText">Linked Events</h6>
             </div>
             <div className="relatedsInCme">
@@ -1058,7 +1058,7 @@ function DonkiCard({
           </div>
         ) : (
           <div className="noLinkedEvents">
-            <PlugZap className="cmeFactIcon" />
+            <Plug className="cmeFactIcon" />
             <span>
               {hasCme
                 ? "No linked events for this CME."
